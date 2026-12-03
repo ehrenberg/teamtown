@@ -2,11 +2,14 @@ import { err, ok, type Id, type Result } from '@teamtown/kernel';
 
 export type PersonId = Id<'Person'>;
 
-/** Avatar colours from the brand palette (docs/design/brand-guide.md §4), all readable with white text. */
+/**
+ * Avatar colours from the brand palette (docs/design/brand-guide.md §4), all readable with white text (≥ 4.5:1).
+ * Replacing one keeps its slot, so `avatarColorFor` stays stable; stored colours move with a migration.
+ */
 export const AVATAR_COLORS = [
-  '#D9653B',
+  '#66594C',
   '#2F6F8F',
-  '#5F9470',
+  '#4A3F36',
   '#B54D2A',
   '#22546C',
   '#4F7A5C',

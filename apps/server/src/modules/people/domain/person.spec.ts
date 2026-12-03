@@ -25,6 +25,19 @@ describe('Person', () => {
     expect(AVATAR_COLORS).toContain(avatarColorFor('any-id'));
   });
 
+  it('keeps white initials readable on every avatar colour (WCAG AA, 4.5:1)', () => {
+    const luminance = (hex: string) => {
+      const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
+        const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const color of AVATAR_COLORS) {
+      expect(1.05 / (luminance(color) + 0.05), color).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('syncs a changed name from the identity provider', () => {
     const person = unwrap(Person.register({ id: id('p-1'), oidcSubject: 'sub', displayName: 'Lena' }));
 
