@@ -15,6 +15,7 @@ export default tseslint.config(
       'coverage/**',
       'apps/website/src/content/docs/**',
       'design/mockups/**',
+      '.claude/worktrees/**',
     ],
   },
   js.configs.recommended,

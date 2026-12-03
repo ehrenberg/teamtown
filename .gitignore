@@ -38,3 +38,6 @@ tests/e2e/playwright-report/
 
 # Local file storage of the dev server (FILES_STORAGE_PATH)
 apps/server/data/
+
+# Claude Code agent worktrees (ADR-0039)
+.claude/worktrees/
