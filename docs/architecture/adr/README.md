@@ -44,3 +44,4 @@ See [ADR-0001](0001-record-architecture-decisions.md) for the process. New ADRs 
 | [0037](0037-pr-review-with-ponytail.md)              | Pull request review with Ponytail                                       | Accepted                                     |
 | [0038](0038-administration-rules.md)                 | Administration (M4b): slicing, admin view, host-led rooms, owners       | Accepted                                     |
 | [0039](0039-parallel-agent-workflow.md)              | Parallel work with role agents                                          | Accepted                                     |
+| [0040](0040-audit-module-from-outbox-events.md)      | Audit module fed from outbox events                                     | Accepted                                     |
