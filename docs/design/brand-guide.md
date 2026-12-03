@@ -108,12 +108,12 @@ Roughly **80 % clear and factual, 20 % wink**. Office and town metaphors are use
 understanding ("knock", "door closed"), never as forced puns. **Errors and security messages are
 always plain and helpful, never jokey.**
 
-| Situation       | ✔ Do                                                                                                              | ✘ Don't                                              |
-| --------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Room locked     | EN "This room is locked. Knock to ask for entry." · DE "Dieser Raum ist verschlossen. Klopf an, um reinzukommen." | "Access denied (403)" · "Nope, no entry for you! 🙅" |
-| Empty channel   | EN "It's quiet here. Start the conversation." · DE "Noch ganz ruhig hier. Fang einfach an."                       | "No data available."                                 |
-| Connection lost | EN "Connection lost. Reconnecting…" · DE "Verbindung unterbrochen. Wir verbinden dich neu…"                       | "Oops, the town fell asleep 😴"                      |
-| Focus mode on   | EN "Focus mode: only urgent knocks get through." · DE "Fokus-Modus: Nur dringendes Anklopfen kommt durch."        |                                                      |
+| Situation       | ✔ Do                                                                                                               | ✘ Don't                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| Room locked     | EN "This room is locked. Knock to ask for entry." · DE "Dieser Raum ist abgeschlossen. Klopf an, um reinzukommen." | "Access denied (403)" · "Nope, no entry for you! 🙅" |
+| Empty channel   | EN "It's quiet here. Start the conversation." · DE "Noch ganz ruhig hier. Fang einfach an."                        | "No data available."                                 |
+| Connection lost | EN "Connection lost. Reconnecting…" · DE "Verbindung unterbrochen. Wir verbinden dich neu…"                        | "Oops, the town fell asleep 😴"                      |
+| Focus mode on   | EN "Focus mode: only urgent knocks get through." · DE "Fokus-Modus: Nur dringendes Anklopfen kommt durch."         |                                                      |
 
 German UI uses the informal **"du"** _(decided)_.
 

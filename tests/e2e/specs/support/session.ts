@@ -46,7 +46,7 @@ export async function signIn(browser: Browser, username: string, password: strin
   await page.locator('#username').fill(username);
   await page.locator('#password').fill(password);
   await page.locator('#kc-login').click();
-  await page.getByRole('button', { name: 'Allow microphone' }).click();
+  await page.getByRole('button', { name: 'Allow mic' }).click();
   await expect(page.getByRole('meter', { name: 'Microphone level' })).toBeVisible();
   await page.getByRole('button', { name: 'Enter the office' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Live' })).toBeVisible();

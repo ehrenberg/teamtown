@@ -37,9 +37,9 @@ test('people knock on a meeting room, get let in and talk in its room call', asy
   await expect(speaking(ben, 'Demo User')).toBeVisible({ timeout: AUDIO_TIMEOUT_MS });
 
   // Anna closes the door; Ben sees it from inside.
-  await anna.getByRole('group', { name: 'Door of Elbe' }).getByRole('button', { name: 'Closed' }).click();
+  await anna.getByRole('group', { name: 'Door of Elbe' }).getByRole('button', { name: 'Locked' }).click();
   await expect(
-    ben.getByRole('group', { name: 'Door of Elbe' }).getByRole('button', { name: 'Closed' }),
+    ben.getByRole('group', { name: 'Door of Elbe' }).getByRole('button', { name: 'Locked' }),
   ).toHaveAttribute('aria-pressed', 'true');
   await anna.screenshot({ path: 'test-results/room-call.png' });
 

@@ -301,7 +301,8 @@ export function Composer({
     );
   };
 
-  const target = channel.kind === 'direct' ? t('chat.theConversation') : title;
+  const target =
+    channel.kind === 'direct' ? t(channel.group ? 'chat.theGroupMessage' : 'chat.theDirectMessage') : title;
   return (
     <div className={threadRootId ? 'mt-1' : 'border-t border-border-subtle p-3'}>
       {(error ?? uploads.error) && (

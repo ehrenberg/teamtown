@@ -33,7 +33,7 @@ test('people write in #general and in a DM, live and with unread counts', async 
   const picker = ben.getByRole('dialog', { name: 'New message' });
   await picker.getByRole('searchbox').fill('Demo User');
   await picker.getByText('Demo User', { exact: true }).click();
-  await picker.getByRole('button', { name: 'Open conversation' }).click();
+  await picker.getByRole('button', { name: 'Open direct message' }).click();
   await composer(ben).fill(`Reply ${text}`);
   await composer(ben).press('Enter');
 

@@ -41,7 +41,7 @@ async function openDirectMessage(anna: Page, ben: Page): Promise<void> {
   const picker = ben.getByRole('dialog', { name: 'New message' });
   await picker.getByRole('searchbox').fill('Demo User');
   await picker.getByText('Demo User', { exact: true }).click();
-  await picker.getByRole('button', { name: 'Open conversation' }).click();
+  await picker.getByRole('button', { name: 'Open direct message' }).click();
   await expect(composer(ben)).toBeVisible();
   const greeting = `Files, please ${String(Date.now())}`;
   await composer(ben).fill(greeting);
