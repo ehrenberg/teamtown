@@ -199,7 +199,13 @@ export function MyMeetingsButton({ roomNames }: { readonly roomNames: ReadonlyMa
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setDeleteError(null);
+      }}
+    >
       <Dialog.Trigger asChild>
         <Button variant="ghost">
           <NotebookText aria-hidden="true" className="size-4" />
