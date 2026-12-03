@@ -24,6 +24,8 @@ specs; questions without a spec carry their options here.
 | P-92  | Per-instance values                          | 💡 Small read-only endpoint                                                                                                                               | [privacy page spec](../features/privacy-page.md) Q8    |
 | P-93  | Gaps the page must disclose today            | 💡 Disclose now, schedule leaver deletion/export                                                                                                          | [privacy page spec](../features/privacy-page.md) Q9    |
 | P-128 | Pace of the REST load test                   | Today each person loops about once a second (stress pace) / a realistic chat pace with new thresholds. 💡 Keep stress pace, add a realistic profile later | [testing strategy](../engineering/testing-strategy.md) |
+| P-129 | Glossary wording for "Direct message"        | Confirm the proposed glossary row (2–8 people outside channels; "direct message" with two, "group message" with more; DE "Unterhaltung") / reword it      | [domain model](../architecture/domain-model.md) §1     |
+| P-130 | Brand guide "Room locked" example            | It says "Knock to ask for entry", but only knock-mode rooms take knocks: reword it / keep it. 💡 Reword                                                   | [brand guide](../design/brand-guide.md) §6             |
 
 ## Decision log
 
