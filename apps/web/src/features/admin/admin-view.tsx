@@ -11,15 +11,17 @@ import {
 import { Button } from '@teamtown/ui';
 import type { TFunction } from 'i18next';
 import { Copy, Pencil, ShieldCheck, Trash2, X } from 'lucide-react';
-import { useId, useMemo, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, apiDelete, apiGet, apiSend } from '../../api/api-client.ts';
 import { useAccessOverview, useBrowseChannels, useFloors, useMyAccess, usePeople } from '../../api/queries.ts';
+import { formatList } from '../../lib/list-format.ts';
 import { useAdminStore } from '../../stores/admin-store.ts';
 import { areaOf, permissionLabel, roleLabel, type Area } from './roles.ts';
 import { scopeLabel, scopesFor, type Places } from './scopes.ts';
 
-const INPUT = 'rounded-md border border-border-subtle bg-surface-sunken px-2 py-1.5 text-sm';
+const INPUT =
+  'rounded-md border border-border-subtle bg-surface-sunken px-2 py-1.5 text-sm placeholder:text-text-secondary';
 
 /** A refusal in plain words (brand guide §6). */
 function errorText(error: unknown, t: TFunction): string {
@@ -89,7 +91,7 @@ function Assignments({
                 onClick={() => {
                   actions.run(() => apiSend('DELETE', '/access/assignments', assignment));
                 }}
-                className="grid size-5 place-items-center rounded-full text-text-secondary hover:bg-neutral-100 hover:text-text-primary"
+                className="grid size-6 place-items-center rounded-full text-text-secondary hover:bg-neutral-100 hover:text-text-primary"
               >
                 <X aria-hidden="true" className="size-3" />
               </button>
@@ -282,7 +284,7 @@ function GroupCard({
               onClick={() => {
                 actions.run(() => apiDelete(`${path}/members/${encodeURIComponent(personId)}`));
               }}
-              className="grid size-5 place-items-center rounded-full text-text-secondary hover:text-text-primary"
+              className="grid size-6 place-items-center rounded-full text-text-secondary hover:text-text-primary"
             >
               <X aria-hidden="true" className="size-3" />
             </button>
@@ -491,18 +493,20 @@ function RoleCard({
   readonly actions: Actions;
   readonly onCopy: (role: RoleContract) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [mode, setMode] = useState<'view' | 'edit' | 'confirm-delete'>('view');
   const label = roleLabel(role, t);
   const path = `/access/roles/${encodeURIComponent(role.roleId)}`;
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const confirmation = useRef<HTMLDivElement>(null);
+  // The question takes the focus, on "Cancel", the safe answer.
+  useEffect(() => {
+    if (mode === 'confirm-delete') confirmation.current?.querySelector<HTMLElement>('button:last-of-type')?.focus();
+  }, [mode]);
+  const iconClass =
+    'grid size-7 place-items-center rounded-sm text-text-secondary hover:bg-neutral-100 hover:text-text-primary';
   const iconButton = (text: string, icon: ReactNode, onClick: () => void) => (
-    <button
-      type="button"
-      aria-label={text}
-      title={text}
-      onClick={onClick}
-      className="grid size-7 place-items-center rounded-sm text-text-secondary hover:bg-neutral-100 hover:text-text-primary"
-    >
+    <button type="button" aria-label={text} title={text} onClick={onClick} className={iconClass}>
       {icon}
     </button>
   );
@@ -538,13 +542,28 @@ function RoleCard({
           iconButton(t('admin.editRole', { name: label }), <Pencil aria-hidden="true" className="size-3.5" />, () => {
             setMode('edit');
           })}
-        {!role.builtIn &&
-          iconButton(t('admin.deleteRole', { name: label }), <Trash2 aria-hidden="true" className="size-3.5" />, () => {
-            setMode('confirm-delete');
-          })}
+        {!role.builtIn && (
+          <button
+            ref={deleteButton}
+            type="button"
+            aria-label={t('admin.deleteRole', { name: label })}
+            title={t('admin.deleteRole', { name: label })}
+            onClick={() => {
+              setMode('confirm-delete');
+            }}
+            className={iconClass}
+          >
+            <Trash2 aria-hidden="true" className="size-3.5" />
+          </button>
+        )}
       </div>
       <p className="text-xs text-text-secondary">
-        {t('admin.appliesTo', { places: role.places.map((place) => t(`admin.place.${place}`)).join(', ') })}
+        {t('admin.appliesTo', {
+          places: formatList(
+            role.places.map((place) => t(`admin.place.${place}`)),
+            i18n.language,
+          ),
+        })}
       </p>
       <ul aria-label={t('admin.permissionsOf', { name: label })} className="flex flex-wrap gap-1">
         {role.permissions.map((permission) => (
@@ -554,7 +573,11 @@ function RoleCard({
         ))}
       </ul>
       {mode === 'confirm-delete' && (
-        <div role="alert" className="flex flex-wrap items-center gap-2 rounded-md bg-ochre-100 px-3 py-2 text-sm">
+        <div
+          ref={confirmation}
+          role="alert"
+          className="flex flex-wrap items-center gap-2 rounded-md bg-ochre-100 px-3 py-2 text-sm"
+        >
           <span className="flex-1">{t('admin.confirmDeleteRole', { name: label, count: assigned })}</span>
           <Button
             variant="secondary"
@@ -569,6 +592,7 @@ function RoleCard({
             variant="ghost"
             onClick={() => {
               setMode('view');
+              deleteButton.current?.focus();
             }}
           >
             {t('admin.cancel')}
