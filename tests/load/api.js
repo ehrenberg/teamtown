@@ -13,17 +13,19 @@ export const options = {
   scenarios: {
     chatting: {
       executor: 'constant-vus',
-      vus: Number(__ENV.VUS ?? 10),
+      vus: Number(__ENV.VUS ?? 50),
       duration: __ENV.DURATION ?? '1m',
     },
   },
-  // Provisional thresholds so a local run has a pass/fail line; product targets are an open question.
+  // Target: 50 people (P-95), each running the loop below about once a second, far busier than real chat. Limits are
+  // about 2x the typical p95 on the dev stack (2026-12-03: list channels 220-274 ms, list messages 219-307 ms, post
+  // 381-480 ms, search 189-216 ms; a run on a busy machine reached 630-1120 ms).
   thresholds: {
     http_req_failed: ['rate<0.01'],
-    'http_req_duration{name:list channels}': ['p(95)<300'],
-    'http_req_duration{name:list messages}': ['p(95)<300'],
-    'http_req_duration{name:post message}': ['p(95)<500'],
-    'http_req_duration{name:search messages}': ['p(95)<800'],
+    'http_req_duration{name:list channels}': ['p(95)<600'],
+    'http_req_duration{name:list messages}': ['p(95)<600'],
+    'http_req_duration{name:post message}': ['p(95)<1000'],
+    'http_req_duration{name:search messages}': ['p(95)<500'],
     checks: ['rate>0.99'],
   },
 };

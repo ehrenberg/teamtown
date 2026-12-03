@@ -11,10 +11,10 @@ export const TOKEN_URL = env('TOKEN_URL', 'http://localhost:8080/realms/teamtown
 const CLIENT_ID = env('CLIENT_ID', 'teamtown-api-tests');
 
 /** How many `loadtest-NNN` people the dev realm has (docker/keycloak/realm-teamtown.json, password `loadtest`). */
-const LOADTEST_PEOPLE = 20;
+const LOADTEST_PEOPLE = 50;
 
 /**
- * Who the virtual users sign in as. Default: `loadtest-001…020`. `LOAD_USERS` overrides it with `name:password`
+ * Who the virtual users sign in as. Default: `loadtest-001…050`. `LOAD_USERS` overrides it with `name:password`
  * pairs, comma-separated. Virtual user n uses entry n mod length; more virtual users than people share an identity
  * (and so an avatar).
  */

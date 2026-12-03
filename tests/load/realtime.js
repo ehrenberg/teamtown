@@ -34,17 +34,18 @@ export const options = {
   scenarios: {
     walkers: {
       executor: 'constant-vus',
-      vus: Number(__ENV.VUS ?? 10),
+      vus: Number(__ENV.VUS ?? 50),
       duration: __ENV.DURATION ?? '1m',
       gracefulStop: `${SESSION_SECONDS + 5}s`,
     },
   },
-  // Provisional thresholds so a local run has a pass/fail line; product targets are an open question.
+  // Target: 50 people on one floor (P-95). Limits are about 2-3x the p95 measured on the dev stack (2026-12-03: join
+  // 117-125 ms, move answer 22-61 ms, ping 6-15 ms), so machine noise passes and real regressions fail.
   thresholds: {
     realtime_failures: ['rate<0.01'],
-    realtime_join_ms: ['p(95)<500'],
-    realtime_move_ack_ms: ['p(95)<200'],
-    realtime_ping_rtt_ms: ['p(95)<200'],
+    realtime_join_ms: ['p(95)<300'],
+    realtime_move_ack_ms: ['p(95)<150'],
+    realtime_ping_rtt_ms: ['p(95)<100'],
     checks: ['rate>0.99'],
   },
 };
