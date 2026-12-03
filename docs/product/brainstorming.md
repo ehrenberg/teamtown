@@ -55,13 +55,13 @@ Rating legend: **Impact** (value for users) and **Effort** each from ● (low) t
 
 ## 4. Presence, focus & wellbeing
 
-| #   | Idea                        | Description                                                                                                                                                                 | Impact | Effort | MVP? |
-| --- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ---- |
-| P1  | **Status as body language** | Available (normal), in a meeting (seated, headset), focus (headphones and a desk lamp), away (chair empty, jacket on the chair), lunch (coffee cup). Readable without text. | ●●●    | ●●     | ✔    |
-| P2  | **Focus mode**              | No proximity audio, only urgent DMs and knocks get through. The avatar wears headphones. Others see "please don't disturb".                                                 | ●●●    | ●      | ✔    |
-| P3  | **Ghost mode**              | You're online but invisible in the world (privacy principle).                                                                                                               | ●●     | ●      | ✔    |
-| P4  | **Do-not-track promise**    | No movement or attendance history, no per-person statistics. Shown transparently in the UI under "What TeamTown stores about you".                                          | ●●●    | ●      | ✔    |
-| P5  | **Gentle end of day**       | Optional reminder: "It's 18:30, your desk lamp is still on 🌙".                                                                                                             | ●      | ●      |      |
+| #   | Idea                                                           | Description                                                                                                                                                                 | Impact | Effort | MVP? |
+| --- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ---- |
+| P1  | **Status as body language**                                    | Available (normal), in a meeting (seated, headset), focus (headphones and a desk lamp), away (chair empty, jacket on the chair), lunch (coffee cup). Readable without text. | ●●●    | ●●     | ✔    |
+| P2  | **Focus mode**                                                 | No proximity audio, only urgent DMs and knocks get through. The avatar wears headphones. Others see "please don't disturb".                                                 | ●●●    | ●      | ✔    |
+| P3  | **Ghost mode**                                                 | You're online but invisible in the world (privacy principle).                                                                                                               | ●●     | ●      | ✔    |
+| P4  | **Do-not-track promise** → [spec](../features/privacy-page.md) | No movement or attendance history, no per-person statistics. Shown transparently in the UI under "What TeamTown stores about you".                                          | ●●●    | ●      | ✔    |
+| P5  | **Gentle end of day**                                          | Optional reminder: "It's 18:30, your desk lamp is still on 🌙".                                                                                                             | ●      | ●      |      |
 
 ## 5. Culture & serendipity
 
