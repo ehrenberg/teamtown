@@ -22,7 +22,7 @@ Decided (P-54 to P-65 in the [decision log](../product/open-questions.md), and
    inviting guests is audited from the start ([ADR-0036](../architecture/adr/0036-govern-milestone-rules.md)).
 2. **The rule (P-55):** only actions that need an administrative permission are audited: `town.*`, `*.manage`,
    `room.policy.manage`, `message.delete.any`, `desk.assign`. Never audited: door switches and knocks by people in a
-   room (`room.lock`, `room.admit`), calls, meeting logs, sign-ins, and anything a person does to their own things.
+   room (`room.lock`, `room.admit`), calls, meeting logs, sign-ins, and deleting your own message.
 3. **What M4c audits (P-54):** Access changes and channel administration done to others.
    - _Access:_ assigning and taking back a role (including Owner), the first Owner, creating, changing and deleting a
      custom role, creating, renaming and deleting a group, adding and removing a group member.
