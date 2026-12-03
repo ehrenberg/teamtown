@@ -17,4 +17,9 @@ export interface AuthClient {
   signOut(): Promise<void>;
   /** Notifies about refreshed tokens and sign-outs. Returns an unsubscribe function. */
   onSessionChanged(listener: SessionListener): () => void;
+  /**
+   * Notifies when a login started elsewhere fails (desktop: the system browser's callback). The web flow shows its
+   * errors on the identity provider's page, so it has none. Returns an unsubscribe function.
+   */
+  onSignInFailed?(listener: () => void): () => void;
 }

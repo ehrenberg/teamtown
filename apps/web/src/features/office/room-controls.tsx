@@ -6,6 +6,7 @@ import { playKnock } from '../../media/knock-sound.ts';
 import { useRealtime } from '../../realtime/realtime-context.tsx';
 import { usePresenceStore } from '../../stores/presence-store.ts';
 import { myKnock, useRoomStore, type DoorMode, type Knock } from '../../stores/room-store.ts';
+import { reportFailure } from './office-errors.ts';
 import type { RoomInfo } from './rooms.ts';
 
 export const DOOR_MODES: readonly DoorMode[] = ['open', 'knock', 'locked'];
@@ -22,16 +23,21 @@ export function DoorModeControl({ room }: { readonly room: RoomInfo }) {
       {DOOR_MODES.map((mode) => {
         const Icon = DOOR_MODE_ICONS[mode];
         return (
-          <Button
+          // The current mode is filled and bold, like the floor switcher: not told by a faint colour alone.
+          <button
             key={mode}
-            variant="ghost"
+            type="button"
             aria-pressed={current === mode}
-            className={`px-2.5 ${current === mode ? 'bg-neutral-200' : ''}`}
-            onClick={() => void realtime.setDoorMode(room.roomId, mode)}
+            className={`inline-flex min-h-6 items-center gap-2 rounded-sm px-2.5 py-1.5 text-sm ${
+              current === mode
+                ? 'bg-surface-inverse font-semibold text-text-inverse'
+                : 'font-medium text-text-secondary hover:bg-neutral-100 hover:text-text-primary'
+            }`}
+            onClick={() => void realtime.setDoorMode(room.roomId, mode).then(reportFailure)}
           >
             <Icon aria-hidden="true" className="size-4" />
             {t(`room.mode_${mode}`)}
-          </Button>
+          </button>
         );
       })}
     </div>
@@ -73,14 +79,14 @@ export function KnockTray({ roomId, roomName }: { readonly roomId: string | null
             <div className="flex gap-1.5">
               <Button
                 aria-label={t('room.admitPerson', { name })}
-                onClick={() => void realtime.answerKnock(knock.knockId, true)}
+                onClick={() => void realtime.answerKnock(knock.knockId, true).then(reportFailure)}
               >
                 {t('room.admit')}
               </Button>
               <Button
                 variant="secondary"
                 aria-label={t('room.declinePerson', { name })}
-                onClick={() => void realtime.answerKnock(knock.knockId, false)}
+                onClick={() => void realtime.answerKnock(knock.knockId, false).then(reportFailure)}
               >
                 {t('room.decline')}
               </Button>
@@ -112,7 +118,7 @@ export function DoorNotice({ room, onDismiss }: { readonly room: RoomInfo; reado
         <Button
           variant="secondary"
           onClick={() => {
-            void realtime.knockOnRoom(room.roomId);
+            void realtime.knockOnRoom(room.roomId).then(reportFailure);
             onDismiss();
           }}
         >

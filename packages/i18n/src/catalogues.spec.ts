@@ -17,4 +17,11 @@ describe('message catalogues', () => {
     const values = JSON.stringify(resources[language].translation);
     expect(values).not.toMatch(/:""/);
   });
+
+  // One spelling each in German (a11y/i18n audit 2026-12): "Lädt …" with a space, "noch mal".
+  it('keeps German ellipses spaced and says "noch mal"', () => {
+    const values = JSON.stringify(resources.de.translation);
+    expect(values).not.toMatch(/\w…/);
+    expect(values).not.toContain('noch einmal');
+  });
 });

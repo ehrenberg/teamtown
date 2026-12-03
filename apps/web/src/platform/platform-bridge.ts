@@ -6,6 +6,8 @@ export interface DesktopAuthBridge {
   signIn(): Promise<void>;
   signOut(): Promise<void>;
   onSessionChanged(listener: SessionListener): () => void;
+  /** The login in the system browser came back but could not be completed. */
+  onSignInFailed(listener: () => void): () => void;
 }
 
 /**

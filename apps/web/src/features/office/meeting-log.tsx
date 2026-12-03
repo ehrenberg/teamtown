@@ -4,11 +4,13 @@ import { Button } from '@teamtown/ui';
 import { CircleDot, NotebookText, Trash2 } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { apiDelete } from '../../api/api-client.ts';
+import { ApiError, apiDelete } from '../../api/api-client.ts';
 import { useFloors, useMyMeetingLogs } from '../../api/queries.ts';
 import { useRealtime } from '../../realtime/realtime-context.tsx';
 import { usePresenceStore } from '../../stores/presence-store.ts';
 import { roomCallOf, useRoomStore } from '../../stores/room-store.ts';
+import { useListFormat } from '../../lib/list-format.ts';
+import { officeErrorKey, reportFailure } from './office-errors.ts';
 import type { RoomInfo } from './rooms.ts';
 
 const OVERLAY = 'fixed inset-0 bg-espresso/40';
@@ -37,7 +39,7 @@ export function MeetingLogControls({ room }: { readonly room: RoomInfo | null })
           {mine ? t('log.badge', { title: mine.title }) : t('log.badgeUnknown')}
         </span>
         {mine?.hostId === myPersonId && (
-          <Button variant="ghost" onClick={() => void realtime.endMeetingLog()}>
+          <Button variant="ghost" onClick={() => void realtime.endMeetingLog().then(reportFailure)}>
             {t('log.end')}
           </Button>
         )}
@@ -78,7 +80,7 @@ function StartMeetingLogDialog({
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
     if (!value.trim()) return;
-    void realtime.startMeetingLog(value.trim());
+    void realtime.startMeetingLog(value.trim()).then(reportFailure);
     setTitle(null);
     onOpenChange(false);
   };
@@ -181,12 +183,18 @@ export function MyMeetingsButton({ roomNames }: { readonly roomNames: ReadonlyMa
   const floors = useFloors();
   const queryClient = useQueryClient();
   const myPersonId = usePresenceStore((state) => state.myPersonId);
+  const listFormat = useListFormat();
   const time = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const floorName = (floorId: string) => floors.data?.floors.find((floor) => floor.floorId === floorId)?.name ?? '';
 
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const remove = (meetingId: string) => {
-    void apiDelete(`/meeting-logs/${encodeURIComponent(meetingId)}`).then(() =>
-      queryClient.invalidateQueries({ queryKey: ['meeting-logs'] }),
+    setDeleteError(null);
+    apiDelete(`/meeting-logs/${encodeURIComponent(meetingId)}`).then(
+      () => queryClient.invalidateQueries({ queryKey: ['meeting-logs'] }),
+      (failure: unknown) => {
+        setDeleteError(officeErrorKey(failure instanceof ApiError ? failure.code : null));
+      },
     );
   };
 
@@ -210,6 +218,10 @@ export function MyMeetingsButton({ roomNames }: { readonly roomNames: ReadonlyMa
             </p>
           )}
           {logs.data?.logs.length === 0 && <p className="text-sm text-text-secondary">{t('log.none')}</p>}
+          {/* Inside the dialog: the office's alert region is hidden while a dialog is open. */}
+          <p role="alert" className="text-sm empty:hidden">
+            {deleteError && t(deleteError)}
+          </p>
           <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto">
             {logs.data?.logs.map((log) => (
               <li key={log.meetingId} className="flex items-start gap-2 rounded-sm bg-surface-sunken p-2.5 text-sm">
@@ -223,7 +235,7 @@ export function MyMeetingsButton({ roomNames }: { readonly roomNames: ReadonlyMa
                     })}
                   </p>
                   <p className="text-xs">
-                    {t('log.participants', { names: log.participants.map((p) => p.displayName).join(', ') })}
+                    {t('log.participants', { names: listFormat(log.participants.map((p) => p.displayName)) })}
                   </p>
                 </div>
                 {log.hostId === myPersonId && (

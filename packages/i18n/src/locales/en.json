@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "TeamTown",
     "tagline": "Where teams live.",
     "worldLabel": "Isometric office. The people list on the left shows everyone on this floor."
   },
@@ -9,7 +8,8 @@
     "intro": "Sign in with your company account to walk into the office.",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "opening": "Opening the door…"
+    "opening": "Opening the door…",
+    "signInFailed": "Signing in didn't work. Please try again."
   },
   "office": {
     "loading": "Loading the office…",
@@ -21,19 +21,32 @@
     "peopleCount_one": "{{count}} person here",
     "peopleCount_other": "{{count}} people here",
     "you": "you",
-    "walkHint": "Click a tile or use WASD / arrow keys to walk."
+    "walkHint": "Click a tile or use WASD / arrow keys to walk.",
+    "signedInAs": "Signed in as {{name}}",
+    "error": {
+      "generic": "That didn't work. Please try again.",
+      "timeout": "The office didn't answer in time. Please try again.",
+      "not-allowed": "You don't have the rights for this.",
+      "door-mode-fixed": "The door of this room can't be switched.",
+      "room-not-found": "This room no longer exists.",
+      "not-in-room": "You're no longer in this room.",
+      "knock-not-found": "This knock is no longer open.",
+      "knock-pending": "You're already knocking somewhere. Wait for an answer or stop knocking first.",
+      "knock-not-needed": "No need to knock: just walk in.",
+      "conversation-not-found": "This conversation has ended.",
+      "not-in-conversation": "You're no longer in this conversation.",
+      "no-room-call": "There's no call in this room right now.",
+      "screen-share-not-here": "You can share your screen in room calls and direct calls.",
+      "meeting-log-active": "This meeting is already logged.",
+      "not-meeting-host": "Only the person who started the log can do this.",
+      "invalid-title": "Titles have 1 to 120 characters.",
+      "media-unavailable": "Audio and video aren't set up on this server."
+    }
   },
   "connection": {
     "connecting": "Connecting…",
     "online": "Live",
     "offline": "Offline, reconnecting…"
-  },
-  "status": {
-    "available": "Available",
-    "busy": "In a meeting",
-    "focus": "Focus",
-    "away": "Away",
-    "offline": "Offline"
   },
   "audioCheck": {
     "title": "Quick sound check",
@@ -79,7 +92,7 @@
     "occupants_one": "{{count}} person inside",
     "occupants_other": "{{count}} people inside",
     "goThere": "Go there",
-    "goTo": "Go to {{room}}",
+    "goTo": "Go there: {{room}}",
     "openWall": "Open room wall",
     "openWallFor": "Open the room wall of {{room}}",
     "knock": "Knock",
@@ -136,7 +149,8 @@
     "inCallWith": "You're in a call with {{names}}.",
     "ended": "The call ended.",
     "full": "A call can have up to 8 people.",
-    "failed": "The call could not be started. Please try again."
+    "failed": "The call could not be started. Please try again.",
+    "close": "Close"
   },
   "video": {
     "cameraOn": "Camera on",

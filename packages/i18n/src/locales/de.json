@@ -1,6 +1,5 @@
 {
   "app": {
-    "name": "TeamTown",
     "tagline": "Wo Teams zuhause sind.",
     "worldLabel": "Isometrisches Büro. Die Personenliste links zeigt alle auf dieser Etage."
   },
@@ -9,11 +8,12 @@
     "intro": "Melde dich mit deinem Firmenkonto an und komm ins Büro.",
     "signIn": "Anmelden",
     "signOut": "Abmelden",
-    "opening": "Die Tür geht auf…"
+    "opening": "Die Tür geht auf …",
+    "signInFailed": "Die Anmeldung hat nicht geklappt. Bitte versuch es noch mal."
   },
   "office": {
-    "loading": "Das Büro wird geladen…",
-    "loadError": "Das Büro konnte nicht geladen werden. Versuch es gleich noch einmal.",
+    "loading": "Das Büro wird geladen …",
+    "loadError": "Das Büro konnte nicht geladen werden. Versuch es gleich noch mal.",
     "floors": "Etagen",
     "level_zero": "Erdgeschoss",
     "level_other": "{{level}}. OG",
@@ -21,19 +21,32 @@
     "peopleCount_one": "{{count}} Person hier",
     "peopleCount_other": "{{count}} Personen hier",
     "you": "du",
-    "walkHint": "Klick auf eine Kachel oder nutze WASD / Pfeiltasten zum Gehen."
+    "walkHint": "Klick auf eine Kachel oder nutze WASD / Pfeiltasten zum Gehen.",
+    "signedInAs": "Angemeldet als {{name}}",
+    "error": {
+      "generic": "Das hat nicht geklappt. Bitte versuch es noch mal.",
+      "timeout": "Das Büro hat nicht rechtzeitig geantwortet. Bitte versuch es noch mal.",
+      "not-allowed": "Dafür hast du keine Berechtigung.",
+      "door-mode-fixed": "Die Tür dieses Raums lässt sich nicht umstellen.",
+      "room-not-found": "Diesen Raum gibt es nicht mehr.",
+      "not-in-room": "Du bist nicht mehr in diesem Raum.",
+      "knock-not-found": "Dieses Anklopfen ist schon vorbei.",
+      "knock-pending": "Du klopfst schon woanders an. Warte auf eine Antwort oder hör vorher damit auf.",
+      "knock-not-needed": "Anklopfen ist nicht nötig: Geh einfach rein.",
+      "conversation-not-found": "Dieses Gespräch ist schon vorbei.",
+      "not-in-conversation": "Du bist nicht mehr in diesem Gespräch.",
+      "no-room-call": "In diesem Raum läuft gerade kein Call.",
+      "screen-share-not-here": "Deinen Bildschirm kannst du in Raum-Calls und Anrufen teilen.",
+      "meeting-log-active": "Dieses Meeting wird schon protokolliert.",
+      "not-meeting-host": "Das kann nur, wer das Protokoll gestartet hat.",
+      "invalid-title": "Titel haben 1 bis 120 Zeichen.",
+      "media-unavailable": "Ton und Video sind auf diesem Server nicht eingerichtet."
+    }
   },
   "connection": {
-    "connecting": "Verbinde…",
+    "connecting": "Verbinde …",
     "online": "Live",
-    "offline": "Offline, verbinde neu…"
-  },
-  "status": {
-    "available": "Verfügbar",
-    "busy": "Im Meeting",
-    "focus": "Fokus",
-    "away": "Abwesend",
-    "offline": "Offline"
+    "offline": "Offline, verbinde neu …"
   },
   "audioCheck": {
     "title": "Kurzer Soundcheck",
@@ -79,7 +92,7 @@
     "occupants_one": "{{count}} Person drin",
     "occupants_other": "{{count}} Personen drin",
     "goThere": "Hingehen",
-    "goTo": "Zu {{room}} gehen",
+    "goTo": "Hingehen: {{room}}",
     "openWall": "Raum-Pinnwand öffnen",
     "openWallFor": "Raum-Pinnwand von {{room}} öffnen",
     "knock": "Anklopfen",
@@ -136,7 +149,8 @@
     "inCallWith": "Du bist im Anruf mit {{names}}.",
     "ended": "Der Anruf ist beendet.",
     "full": "Ein Anruf hat höchstens 8 Personen.",
-    "failed": "Der Anruf konnte nicht starten. Versuch es bitte noch mal."
+    "failed": "Der Anruf konnte nicht starten. Versuch es bitte noch mal.",
+    "close": "Schließen"
   },
   "video": {
     "cameraOn": "Kamera an",
@@ -222,9 +236,9 @@
     "rename": "Channel umbenennen",
     "renameIntro": "Kleinbuchstaben, Ziffern, - und _.",
     "invite": "Leute einladen",
-    "inviteIntro": "Sie sehen den Channel samt Verlauf.",
+    "inviteIntro": "Wer eingeladen ist, sieht den Channel samt Verlauf.",
     "addPeople": "Leute dazuholen",
-    "addPeopleIntro": "Sie sehen die Unterhaltung samt Verlauf. Insgesamt bis zu 8 Leute.",
+    "addPeopleIntro": "Wer dazukommt, sieht die Unterhaltung samt Verlauf. Insgesamt bis zu 8 Leute.",
     "archive": "Channel archivieren",
     "unarchive": "Archivierung aufheben",
     "leave": "Verlassen",
@@ -232,7 +246,7 @@
     "panel": "Chat",
     "messages": "Nachrichten",
     "loading": "Nachrichten werden geladen …",
-    "loadError": "Der Chat konnte nicht geladen werden. Bitte versuch es gleich noch einmal.",
+    "loadError": "Der Chat konnte nicht geladen werden. Bitte versuch es gleich noch mal.",
     "loadOlder": "Ältere Nachrichten anzeigen",
     "empty": "Noch keine Nachrichten. Sag Hallo!",
     "messageBy": "Nachricht von {{name}} um {{time}}",
@@ -252,8 +266,8 @@
     "composerPlaceholder": "Schreib an {{title}}",
     "composerHint": "Enter sendet, Umschalt+Enter macht eine neue Zeile. **fett**, _kursiv_, `Code`, - Listen.",
     "error": {
-      "generic": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
-      "invalid-request": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+      "generic": "Das hat nicht geklappt. Bitte versuch es noch mal.",
+      "invalid-request": "Das hat nicht geklappt. Bitte versuch es noch mal.",
       "invalid-channel-name": "Channel-Namen haben 1 bis 40 Zeichen: Kleinbuchstaben, Ziffern, - und _.",
       "channel-name-taken": "Einen Channel mit diesem Namen gibt es schon.",
       "channel-archived": "Dieser Channel ist archiviert. Niemand kann darin schreiben.",
@@ -333,7 +347,7 @@
     "downloadFile": "{{name}} herunterladen ({{type}}, {{size}})",
     "downloadFailed": "Die Datei konnte nicht heruntergeladen werden. Bitte versuch es noch mal.",
     "pin": "Nachricht anpinnen",
-    "unpin": "Lösen",
+    "unpin": "Nicht mehr anpinnen",
     "pinned": "Angepinnt",
     "pinnedMark": "Angepinnt",
     "pinnedCount_one": "Angepinnt, {{count}} Nachricht",

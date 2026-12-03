@@ -9,6 +9,7 @@ import { useCallStore } from '../../stores/call-store.ts';
 import { useMediaStore } from '../../stores/media-store.ts';
 import { usePresenceStore } from '../../stores/presence-store.ts';
 import { useNameOf } from './calls.tsx';
+import { reportFailure } from './office-errors.ts';
 
 /** Camera on/off, only while in a conversation or call (opt-in per call, ADR-0031), with a small self-preview. */
 export function CameraToggle() {
@@ -29,6 +30,7 @@ export function CameraToggle() {
     }
     void realtime.setCamera(true).then((result) => {
       if (result.ok) setCamera('on');
+      reportFailure(result);
     });
   };
 
@@ -37,7 +39,7 @@ export function CameraToggle() {
       {on && localVideo && (
         <VideoTrack track={localVideo} label={t('video.you')} mirrored className="size-8 rounded-full" />
       )}
-      <Button variant="ghost" aria-pressed={on} disabled={camera === 'unavailable'} onClick={toggle}>
+      <Button variant="ghost" disabled={camera === 'unavailable'} onClick={toggle}>
         {on ? <Video aria-hidden="true" className="size-4" /> : <VideoOff aria-hidden="true" className="size-4" />}
         {camera === 'unavailable' ? t('video.cameraUnavailable') : t(on ? 'video.cameraOn' : 'video.cameraOff')}
       </Button>
@@ -63,11 +65,12 @@ export function ScreenShareToggle() {
     useCallStore.getState().notifyScreenShare(undefined);
     void realtime.startScreenShare().then((result) => {
       if (result.ok) setSharingScreen(true);
+      reportFailure(result);
     });
   };
 
   return (
-    <Button variant="ghost" aria-pressed={sharing} onClick={toggle}>
+    <Button variant="ghost" onClick={toggle}>
       {sharing ? (
         <MonitorX aria-hidden="true" className="size-4" />
       ) : (

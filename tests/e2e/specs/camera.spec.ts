@@ -17,7 +17,7 @@ test('cameras show only to the own conversation or call and go off when leaving 
 
   // Neighbouring spawn points: both start in one conversation. Anna switches her camera on.
   await anna.getByRole('button', { name: 'Camera off' }).click();
-  await expect(anna.getByRole('button', { name: 'Camera on' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(anna.getByRole('button', { name: 'Camera on' })).toBeVisible();
 
   const bubble = ben.locator('video[aria-label="Video of Demo User"]');
   await expect.poll(() => isPlaying(bubble), { timeout: VIDEO_TIMEOUT_MS }).toBe(true);

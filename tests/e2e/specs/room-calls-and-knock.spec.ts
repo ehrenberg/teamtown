@@ -17,12 +17,12 @@ test('people knock on a meeting room, get let in and talk in its room call', asy
   const ben = (await signIn(browsers[1], 'demo2', 'demo2')).page;
 
   // Elbe asks people to knock, but nobody is inside yet: Anna walks right in.
-  await roomsList(anna).getByRole('button', { name: 'Go to Elbe' }).click();
+  await roomsList(anna).getByRole('button', { name: 'Go there: Elbe' }).click();
   await expect(roomRow(anna, 'Elbe')).toContainText('(you)', { timeout: WALK_TIMEOUT_MS });
   await expect(anna.getByRole('group', { name: 'Door of Elbe' })).toBeVisible();
 
   // Ben may not walk in; the notice offers to knock.
-  await roomsList(ben).getByRole('button', { name: 'Go to Elbe' }).click();
+  await roomsList(ben).getByRole('button', { name: 'Go there: Elbe' }).click();
   const notice = ben.getByRole('status').filter({ hasText: 'Elbe asks you to knock first.' });
   await expect(notice).toBeVisible();
   await notice.getByRole('button', { name: 'Knock' }).click();

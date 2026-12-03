@@ -113,6 +113,8 @@ async function openDeepLink(link: string): Promise<void> {
     await auth.handleCallback(link);
   } catch (error) {
     console.error('Desktop login could not be completed', error);
+    // The sign-in screen says so in the user's language; the main process has no UI strings.
+    mainWindow?.webContents.send(IpcChannel.signInFailed);
   }
 }
 

@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import type { DirectCallContract } from '@teamtown/contracts';
 import { Button } from '@teamtown/ui';
-import { Phone, PhoneOff, UserPlus, Volume2 } from 'lucide-react';
+import { Phone, PhoneOff, UserPlus, Volume2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFloors } from '../../api/queries.ts';
@@ -10,7 +10,10 @@ import { useRealtime } from '../../realtime/realtime-context.tsx';
 import type { CommandResult } from '../../realtime/realtime-client.ts';
 import { roleIn, useCallStore } from '../../stores/call-store.ts';
 import { useMediaStore } from '../../stores/media-store.ts';
+import { useOfficeNoticeStore } from '../../stores/office-notice-store.ts';
 import { usePresenceStore } from '../../stores/presence-store.ts';
+import { useListFormat } from '../../lib/list-format.ts';
+import { callFailureKey } from './office-errors.ts';
 
 const RING_INTERVAL_MS = 2_000;
 const MAX_CALL_SIZE = 8;
@@ -38,11 +41,11 @@ function useResolveNames(call: DirectCallContract | null): void {
   }, [unknown, realtime]);
 }
 
-/** Turns a refused StartCall/InviteToCall into a notice the caller can read. */
-function noticeFor(personId: string, result: CommandResult): void {
+/** Turns a refused StartCall/InviteToCall into a notice the caller can read: busy, full or failed. */
+export function noticeFor(personId: string, result: CommandResult): void {
   if (result.ok) return;
-  const { notify } = useCallStore.getState();
-  notify({ personId, outcome: result.code === 'busy' ? 'busy' : 'cancelled' });
+  if (result.code === 'busy') useCallStore.getState().notify({ personId, outcome: 'busy' });
+  else useOfficeNoticeStore.getState().report(callFailureKey(result.code));
 }
 
 /** The list of everyone online, to call someone or (while in a call) to add them. */
@@ -140,6 +143,7 @@ export function CallSomeoneDialog({
               {query.trim() ? t('call.noMatch', { query: query.trim() }) : t('call.noOne')}
             </p>
           )}
+          <CloseButton />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -153,6 +157,7 @@ export function IncomingCallDialog() {
   const myPersonId = usePresenceStore((state) => state.myPersonId);
   const call = useCallStore((state) => state.call);
   const nameOf = useNameOf();
+  const listFormat = useListFormat();
   const ringing = roleIn(call, myPersonId) === 'ringing' ? call : null;
   useResolveNames(call);
 
@@ -187,7 +192,7 @@ export function IncomingCallDialog() {
           </Dialog.Title>
           <Dialog.Description className="text-sm">
             {others.length > 0
-              ? t('call.incomingGroup', { name: caller, others: others.join(', ') })
+              ? t('call.incomingGroup', { name: caller, others: listFormat(others) })
               : t('call.incomingFrom', { name: caller })}
           </Dialog.Description>
           <div className="flex gap-2">
@@ -210,6 +215,8 @@ export function IncomingCallDialog() {
               {t('call.decline')}
             </Button>
           </div>
+          {/* Closing declines, like Escape. */}
+          <CloseButton />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -224,6 +231,7 @@ export function CallPanel({ onAddSomeone }: { readonly onAddSomeone: () => void 
   const call = useCallStore((state) => state.call);
   const notice = useCallStore((state) => state.lastNotice);
   const nameOf = useNameOf();
+  const listFormat = useListFormat();
   const speaking = useMediaStore((state) => state.speaking);
   useResolveNames(call);
 
@@ -247,7 +255,7 @@ export function CallPanel({ onAddSomeone }: { readonly onAddSomeone: () => void 
       <h2 id="call-heading" className="flex items-center gap-1.5 text-sm font-semibold">
         <Phone aria-hidden="true" className="size-4" />
         {ringingOnly
-          ? t('call.calling', { names: mine.invitations.map((i) => nameOf(i.personId)).join(', ') })
+          ? t('call.calling', { names: listFormat(mine.invitations.map((i) => nameOf(i.personId))) })
           : t('call.yourCall')}
       </h2>
       <ul className="flex flex-col gap-0.5 text-sm">
@@ -290,12 +298,29 @@ export function CallPanel({ onAddSomeone }: { readonly onAddSomeone: () => void 
   );
 }
 
+/** A visible way out of a call dialog besides Escape. */
+function CloseButton() {
+  const { t } = useTranslation();
+  return (
+    <Dialog.Close asChild>
+      <button
+        type="button"
+        aria-label={t('call.close')}
+        className="absolute top-3 right-3 rounded-sm p-1 text-text-secondary hover:bg-neutral-100 hover:text-text-primary"
+      >
+        <X aria-hidden="true" className="size-4" />
+      </button>
+    </Dialog.Close>
+  );
+}
+
 /** Polite announcements when one's call starts or ends. */
 export function CallAnnouncer() {
   const { t } = useTranslation();
   const myPersonId = usePresenceStore((state) => state.myPersonId);
   const call = useCallStore((state) => state.call);
   const nameOf = useNameOf();
+  const listFormat = useListFormat();
   const [message, setMessage] = useState('');
   const mine = roleIn(call, myPersonId) === 'participant' ? call : null;
   const others = mine ? mine.participants.filter((id) => id !== myPersonId) : [];
@@ -304,7 +329,7 @@ export function CallAnnouncer() {
 
   if (key !== previous) {
     setPrevious(key);
-    if (key) setMessage(t('call.inCallWith', { names: others.map(nameOf).join(', ') }));
+    if (key) setMessage(t('call.inCallWith', { names: listFormat(others.map(nameOf)) }));
     else if (previous) setMessage(t('call.ended'));
   }
 

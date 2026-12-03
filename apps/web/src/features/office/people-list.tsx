@@ -1,5 +1,4 @@
 import type { AvatarState, ConversationContract } from '@teamtown/contracts';
-import { StatusDot } from '@teamtown/ui';
 import { Lock, MicOff, Phone, Video, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useCallStore } from '../../stores/call-store.ts';
@@ -93,7 +92,7 @@ function PersonRow({
   const cameraOn = useMediaStore((state) => state.cameraOn.includes(person.personId));
 
   return (
-    <li className="group flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-sm hover:bg-neutral-200">
+    <li className="group flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-sm hover:bg-surface-raised">
       <span
         aria-hidden="true"
         className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold text-white ${
@@ -135,12 +134,11 @@ function PersonRow({
             onTalkTo(person.personId);
           }}
           aria-label={t('conversation.talkToPerson', { name: person.displayName })}
-          className="shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-medium text-text-link hover:bg-neutral-100"
+          className="min-h-6 shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-medium text-text-link hover:bg-neutral-100"
         >
           {t('conversation.talkTo')}
         </button>
       )}
-      <StatusDot status="available" label={t('status.available')} />
     </li>
   );
 }

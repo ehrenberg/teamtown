@@ -9,7 +9,8 @@ import { labelElements } from './label-registry.ts';
 /**
  * Name labels as plain DOM above the canvas (crisp text, no per-label React roots).
  * Hidden from assistive technology: the people list is the accessible equivalent; reaction emotes are decoration,
- * the reaction itself is in the chat (ADR-0034).
+ * the reaction itself is in the chat (ADR-0034). With reduced motion the emote just shows, without animation (the global
+ * reduced-motion rule would end any animation at once, on opacity 0), and the emote store removes it after a while.
  */
 export function AvatarLabels() {
   const avatars = usePresenceStore((state) => state.avatars);
@@ -55,7 +56,7 @@ export function AvatarLabels() {
             {emote && (
               <span
                 key={emote.key}
-                className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 text-2xl leading-none motion-safe:animate-emote-rise motion-reduce:animate-emote-fade"
+                className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 text-2xl leading-none motion-safe:animate-emote-rise"
               >
                 {emote.emoji}
               </span>

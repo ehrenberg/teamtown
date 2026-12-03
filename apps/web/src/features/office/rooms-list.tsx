@@ -3,12 +3,14 @@ import type { ChannelSummary } from '@teamtown/contracts';
 import { AtSign } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useListFormat } from '../../lib/list-format.ts';
 import { useRealtime } from '../../realtime/realtime-context.tsx';
 import { serverClock } from '../../shared/server-clock.ts';
 import { usePresenceStore } from '../../stores/presence-store.ts';
 import { useChatStore } from '../../stores/chat-store.ts';
 import { myKnock, useRoomStore } from '../../stores/room-store.ts';
 import { DOOR_MODE_ICONS } from './room-controls.tsx';
+import { reportFailure } from './office-errors.ts';
 import type { RoomInfo } from './rooms.ts';
 
 const POLL_MS = 500;
@@ -64,6 +66,7 @@ export function RoomsList({
   const loggedRooms = useRoomStore((state) => state.loggedRooms);
   const waitingFor = useRoomStore((state) => myKnock(state.knocks, myPersonId));
   const occupancy = useOccupancy(roomMap);
+  const listFormat = useListFormat();
   const sorted = [...rooms].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
@@ -81,7 +84,7 @@ export function RoomsList({
           const names = inside.map((id) => avatars[id]?.displayName ?? '').filter(Boolean);
           const wall = roomWalls.find((channel) => channel.floorId === floorId && channel.roomId === room.roomId);
           return (
-            <li key={room.roomId} className="rounded-sm px-2 py-1.5 text-sm hover:bg-neutral-200">
+            <li key={room.roomId} className="rounded-sm px-2 py-1.5 text-sm hover:bg-surface-raised">
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate font-medium">
                   {room.name}
@@ -98,7 +101,7 @@ export function RoomsList({
                 <p className="text-xs font-semibold text-terracotta-900">{t('log.logged')}</p>
               )}
               <p className="truncate text-xs text-text-secondary">
-                {names.length > 0 ? names.join(', ') : t('room.occupants', { count: 0 })}
+                {names.length > 0 ? listFormat(names) : t('room.occupants', { count: 0 })}
               </p>
               <div className="mt-1 flex items-center gap-1">
                 {wall && (
@@ -121,7 +124,7 @@ export function RoomsList({
                   </span>
                 )}
                 {wall && wall.unreadCount > 0 && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-terracotta-500 px-1.5 text-xs font-semibold text-white">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-action-primary px-1.5 text-xs font-semibold text-white">
                     <span aria-hidden="true" className="size-1.5 rounded-full bg-white" />
                     {wall.unreadCount}
                     <span className="sr-only">{t('chat.unread', { count: wall.unreadCount })}</span>
@@ -132,6 +135,7 @@ export function RoomsList({
                     {/* Also offered for closed rooms: whoever just left may return within the grace period. */}
                     <button
                       type="button"
+                      // The name starts with the visible label (WCAG 2.5.3): "Go there: Elbe".
                       aria-label={t('room.goTo', { room: room.name })}
                       disabled={!iAmHere}
                       onClick={() => {
@@ -144,7 +148,7 @@ export function RoomsList({
                     {waitingHere ? (
                       <button
                         type="button"
-                        onClick={() => void realtime.cancelKnock(waitingFor.knockId)}
+                        onClick={() => void realtime.cancelKnock(waitingFor.knockId).then(reportFailure)}
                         className={LINK_BUTTON}
                       >
                         {t('room.cancelKnock')}
@@ -156,7 +160,7 @@ export function RoomsList({
                         <button
                           type="button"
                           aria-label={t('room.knockOn', { room: room.name })}
-                          onClick={() => void realtime.knockOnRoom(room.roomId)}
+                          onClick={() => void realtime.knockOnRoom(room.roomId).then(reportFailure)}
                           className={LINK_BUTTON}
                         >
                           {t('room.knock')}

@@ -20,4 +20,8 @@ export class DesktopAuthClient implements AuthClient {
   onSessionChanged(listener: SessionListener): () => void {
     return this.bridge.onSessionChanged(listener);
   }
+
+  onSignInFailed(listener: () => void): () => void {
+    return this.bridge.onSignInFailed(listener);
+  }
 }

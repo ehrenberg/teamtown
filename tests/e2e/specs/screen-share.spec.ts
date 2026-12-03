@@ -8,7 +8,7 @@ const isPlaying = (video: Locator) =>
   video.evaluate((element) => element instanceof HTMLVideoElement && element.videoWidth > 0);
 const goTo = async (page: Page, room: string) => {
   const rooms = page.getByRole('region', { name: 'Rooms on this floor' });
-  await rooms.getByRole('button', { name: `Go to ${room}` }).click();
+  await rooms.getByRole('button', { name: `Go there: ${room}` }).click();
   await expect(rooms.getByRole('listitem').filter({ hasText: room })).toContainText('(you)', {
     timeout: WALK_TIMEOUT_MS,
   });
@@ -27,7 +27,7 @@ test('people in a room call share their screen, one at a time', async () => {
   await expect(anna.getByRole('button', { name: 'Make private' })).toBeHidden();
 
   await anna.getByRole('button', { name: 'Share screen' }).click();
-  await expect(anna.getByRole('button', { name: 'Stop sharing' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(anna.getByRole('button', { name: 'Stop sharing' })).toBeVisible();
   const share = ben.getByRole('region', { name: 'Video' }).getByLabel('Screen of Demo User').first();
   await expect.poll(() => isPlaying(share), { timeout: VIDEO_TIMEOUT_MS }).toBe(true);
   await ben.screenshot({ path: 'test-results/screen-share.png' });
@@ -41,7 +41,7 @@ test('people in a room call share their screen, one at a time', async () => {
   await expect(anna.getByRole('status').filter({ hasText: 'Second Demo is sharing now' })).toBeVisible({
     timeout: 15_000,
   });
-  await expect(anna.getByRole('button', { name: 'Share screen' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(anna.getByRole('button', { name: 'Share screen' })).toBeVisible();
   const bensShare = anna.getByRole('region', { name: 'Video' }).getByLabel('Screen of Second Demo').first();
   await expect.poll(() => isPlaying(bensShare), { timeout: VIDEO_TIMEOUT_MS }).toBe(true);
 

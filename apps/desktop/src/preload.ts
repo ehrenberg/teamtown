@@ -25,5 +25,14 @@ contextBridge.exposeInMainWorld('teamtown', {
         ipcRenderer.removeListener(IpcChannel.sessionChanged, handler);
       };
     },
+    onSignInFailed: (listener: () => void): (() => void) => {
+      const handler = () => {
+        listener();
+      };
+      ipcRenderer.on(IpcChannel.signInFailed, handler);
+      return () => {
+        ipcRenderer.removeListener(IpcChannel.signInFailed, handler);
+      };
+    },
   },
 });

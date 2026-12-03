@@ -17,7 +17,7 @@ test('a meeting is logged only with consent and shows up in "My meetings"', asyn
   const ben = (await signIn(browsers[1], 'demo2', 'demo2')).page;
 
   for (const page of [anna, ben]) {
-    await roomsList(page).getByRole('button', { name: 'Go to Alster' }).click();
+    await roomsList(page).getByRole('button', { name: 'Go there: Alster' }).click();
     await expect(alsterRow(page)).toContainText('(you)', { timeout: WALK_TIMEOUT_MS });
   }
 
@@ -35,7 +35,7 @@ test('a meeting is logged only with consent and shows up in "My meetings"', asyn
   await expect(alsterRow(ben)).toContainText('Logged meeting');
 
   // Walking back in asks again; joining lets him in and into the log.
-  await roomsList(ben).getByRole('button', { name: 'Go to Alster' }).click();
+  await roomsList(ben).getByRole('button', { name: 'Go there: Alster' }).click();
   await consentDialog(ben).getByRole('button', { name: 'Join', exact: true }).click();
   await expect(alsterRow(ben)).toContainText('(you)', { timeout: WALK_TIMEOUT_MS });
   await expect(ben.getByText(`Logged: ${title}`)).toBeVisible();

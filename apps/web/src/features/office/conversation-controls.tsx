@@ -7,9 +7,11 @@ import { conversationOf, useConversationStore } from '../../stores/conversation-
 import { useMediaStore } from '../../stores/media-store.ts';
 import { usePresenceStore } from '../../stores/presence-store.ts';
 import { shortcutAllowed } from './keyboard-shortcuts.ts';
+import { reportFailure } from './office-errors.ts';
 
 const toggleMicrophone = () => {
   const { microphone, setMicrophone } = useMediaStore.getState();
+  if (microphone === 'unavailable') return;
   setMicrophone(microphone === 'on' ? 'off' : 'on');
 };
 
@@ -31,11 +33,12 @@ export function MicrophoneToggle() {
 
   const on = microphone === 'on';
   return (
+    // The label tells the state, so there is no aria-pressed on top (audit minor 2).
     <Button
       variant="ghost"
-      aria-pressed={on}
       aria-keyshortcuts="M"
       title={t('media.microphoneShortcut')}
+      disabled={microphone === 'unavailable'}
       onClick={toggleMicrophone}
     >
       {on ? <Mic aria-hidden="true" className="size-4" /> : <MicOff aria-hidden="true" className="size-4" />}
@@ -55,10 +58,10 @@ export function ConversationLockToggle() {
 
   const { locked } = conversation;
   return (
+    // The label names the action ("Make private" / "Open up"), so aria-pressed would read inverted (audit minor 1).
     <Button
       variant="ghost"
-      aria-pressed={locked}
-      onClick={() => void realtime.lockConversation(conversation.conversationId, !locked)}
+      onClick={() => void realtime.lockConversation(conversation.conversationId, !locked).then(reportFailure)}
     >
       {locked ? <Lock aria-hidden="true" className="size-4" /> : <LockOpen aria-hidden="true" className="size-4" />}
       {t(locked ? 'conversation.unlock' : 'conversation.lock')}

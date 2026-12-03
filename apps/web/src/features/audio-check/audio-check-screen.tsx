@@ -113,7 +113,8 @@ export function AudioCheckScreen() {
                 aria-valuenow={level}
                 className="h-2.5 flex-1 overflow-hidden rounded-full bg-neutral-200"
               >
-                <div className="h-full rounded-full bg-status-available" style={{ width: `${level}%` }} />
+                {/* sage-700 keeps 3:1 against the track (WCAG 1.4.11). */}
+                <div className="h-full rounded-full bg-sage-700" style={{ width: `${level}%` }} />
               </div>
             </div>
           ) : (

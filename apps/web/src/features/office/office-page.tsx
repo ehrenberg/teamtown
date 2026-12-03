@@ -10,9 +10,8 @@ import { useRealtime } from '../../realtime/realtime-context.tsx';
 import { serverClock } from '../../shared/server-clock.ts';
 import { usePresenceStore } from '../../stores/presence-store.ts';
 import { MessageSquare, Phone } from 'lucide-react';
-import { useCallStore } from '../../stores/call-store.ts';
 import { selectPanelOpen, useChatStore } from '../../stores/chat-store.ts';
-import { CallAnnouncer, CallPanel, CallSomeoneDialog, IncomingCallDialog } from './calls.tsx';
+import { CallAnnouncer, CallPanel, CallSomeoneDialog, IncomingCallDialog, noticeFor } from './calls.tsx';
 import { MeetingLogConsentDialog, MeetingLogControls, MyMeetingsButton } from './meeting-log.tsx';
 import { useRoomStore } from '../../stores/room-store.ts';
 import { useMediaStore } from '../../stores/media-store.ts';
@@ -21,6 +20,7 @@ import { ConnectionBadge } from './connection-badge.tsx';
 import { ConversationAnnouncer } from './conversation-announcer.tsx';
 import { ConversationLockToggle, MicrophoneToggle } from './conversation-controls.tsx';
 import { FloorSwitcher } from './floor-switcher.tsx';
+import { OfficeNotice } from './office-notice.tsx';
 import { PeopleList } from './people-list.tsx';
 import { RoomAnnouncer } from './room-announcer.tsx';
 import { DoorModeControl, DoorNotice, KnockTray } from './room-controls.tsx';
@@ -134,9 +134,7 @@ export function OfficePage({
   const call = useCallback(
     (personId: string) => {
       void realtime.startCall(personId).then((result) => {
-        if (!result.ok) {
-          useCallStore.getState().notify({ personId, outcome: result.code === 'busy' ? 'busy' : 'cancelled' });
-        }
+        noticeFor(personId, result);
       });
     },
     [realtime],
@@ -157,12 +155,12 @@ export function OfficePage({
       className={`grid h-full grid-rows-[56px_1fr] ${chatOpen ? 'grid-cols-[260px_1fr_auto]' : 'grid-cols-[260px_1fr]'}`}
     >
       <header className="col-span-full flex items-center gap-4 border-b border-border-subtle bg-surface-raised px-4">
-        <div className="flex items-center gap-2.5 font-display text-xl font-semibold">
+        <h1 className="flex items-center gap-2.5 font-display text-xl font-semibold">
           <img src={logoMark} alt="" className="size-8" />
           <span>
             Team<span className="text-terracotta-500">Town</span>
           </span>
-        </div>
+        </h1>
         {floors.data && (
           <FloorSwitcher floors={floors.data.floors} currentFloorId={floorId} onSelect={setSelectedFloorId} />
         )}
@@ -193,6 +191,8 @@ export function OfficePage({
           <ConnectionBadge />
           {me.data && (
             <span
+              role="img"
+              aria-label={t('office.signedInAs', { name: me.data.displayName })}
               title={me.data.displayName}
               className="grid size-8 place-items-center rounded-full text-sm font-semibold text-white"
               style={{ backgroundColor: me.data.avatarColor }}
@@ -268,6 +268,7 @@ export function OfficePage({
           <ConversationLockToggle />
           <MeetingLogControls room={myRoom} />
         </div>
+        <OfficeNotice />
         {closedDoorRoom && (
           <DoorNotice
             room={closedDoorRoom}
