@@ -1,6 +1,6 @@
 # Feature: Audit log
 
-- **Status:** Draft
+- **Status:** Draft (four follow-up questions open, see the end)
 - **Brainstorming ID:** A5 Audit log
 - **Bounded context(s):** Audit (new), Access, Messaging; later World (M4b-3, M5) and guest links (M4d); web client
 - **Milestone:** M4c (ADR-0036)
@@ -13,200 +13,203 @@ becoming a tool that watches people.
 
 ## Behaviour
 
-Decided:
+Decided (P-54 to P-65 in the [decision log](../product/open-questions.md), and
+[ADR-0040](../architecture/adr/0040-audit-module-from-outbox-events.md)):
 
-- **Admin actions are logged, user movements are not** (A5 in [brainstorming](../product/brainstorming.md), MVP scope
-  in [mvp-scope.md](../product/mvp-scope.md)). Presence data is never persisted or logged
-  ([ADR-0012](../architecture/adr/0012-presence-privacy-no-history.md)).
-- **It comes before guest links** so that inviting guests is audited from the start
-  ([ADR-0036](../architecture/adr/0036-govern-milestone-rules.md)).
-- **Reading needs `town.audit.read`** ([permissions.md](../architecture/permissions.md) §2), which Owner and Admin
-  hold; custom roles may include it ([access-custom-roles.md](access-custom-roles.md)).
-- **Admins don't read private content** ([ADR-0026](../architecture/adr/0026-admin-access-and-meeting-logs.md)): no
-  entry carries message text, and private channels appear without their name, as in Administration.
-- **Audit is its own context** with an append-only log in PostgreSQL that World, Access and Messaging feed with their
-  admin events ([domain-model.md](../architecture/domain-model.md) §2–3; a first design, so how is Q7).
+1. **Admin actions are logged, user movements are not** (A5 in [brainstorming](../product/brainstorming.md),
+   [mvp-scope.md](../product/mvp-scope.md)). Presence data is never persisted or logged
+   ([ADR-0012](../architecture/adr/0012-presence-privacy-no-history.md)). The log comes before guest links so that
+   inviting guests is audited from the start ([ADR-0036](../architecture/adr/0036-govern-milestone-rules.md)).
+2. **The rule (P-55):** only actions that need an administrative permission are audited: `town.*`, `*.manage`,
+   `room.policy.manage`, `message.delete.any`, `desk.assign`. Never audited: door switches and knocks by people in a
+   room (`room.lock`, `room.admit`), calls, meeting logs, sign-ins, and anything a person does to their own things.
+3. **What M4c audits (P-54):** Access changes and channel administration done to others.
+   - _Access:_ assigning and taking back a role (including Owner), the first Owner, creating, changing and deleting a
+     custom role, creating, renaming and deleting a group, adding and removing a group member.
+   - _Messaging:_ renaming, archiving and unarchiving a channel, inviting people into a private channel, and deleting
+     someone else's message (`message.delete.any`). Adding people to a public channel or a DM needs no administrative
+     permission (ADR-0034), so it is not audited (P-55). Removing others from a channel doesn't exist yet; it is
+     audited once it does. Room walls renamed or archived by World are not Messaging actions.
+   - _Later:_ M4b-3 (room and channel policies), M4d (guest links) and M5 (office editor) add their own events.
+4. **An entry** records one change: when, who did it (a person, or "TeamTown" for the first Owner), what was done (an
+   action type such as `role.assigned`), and what it was done to (person, group, role, scope, channel, message). It
+   stores **IDs only**; names are looked up when reading (P-59). It never records where anyone was, who met whom, or
+   any content.
+5. **Readers see who did it (P-58):** actor and subjects by name. Private channels appear as "a private channel",
+   without their name, and no entry shows message text ([ADR-0026](../architecture/adr/0026-admin-access-and-meeting-logs.md)).
+   A person who no longer exists shows as "Former member" / "Ehemaliges Mitglied".
+6. **Reading needs `town.audit.read` (P-57)**, held by Owner and Admin and by any custom role that includes it
+   ([access-custom-roles.md](access-custom-roles.md)). Reading is not audited (P-64).
+7. **The list (P-63)** is a tab "Audit log" in Administration: newest first, paged with "Load more", filterable by
+   action type and by person (actor or subject). Each entry reads as a sentence: "Ada made Ben Room Host of Kitchen ·
+   3 Dec, 14:05".
+8. **CSV export (P-62):** "Download CSV" exports the entries that match the current filter. Details below.
+9. **Append-only in the application (P-61):** there is no use case to change or delete an entry; only the purge
+   removes entries.
+10. **Retention (P-56):** configurable by the Owner, default 365 days. A daily job deletes older entries, like
+    `PurgeExpiredMeetingLogs` (ADR-0027). Where the setting lives is Q1.
+11. **The log starts empty (P-65):** nothing from before M4c is backfilled.
 
-Proposal (depends on the open questions below):
+Proposal:
 
-1. **An audit entry** records one administrative change: when it happened, who did it (a person, or "TeamTown" for
-   automatic changes such as the first Owner or a retention purge), what was done (an action type such as
-   `role.assigned`), and what it was done to (person, group, role, scope). It never records where anyone was, who met
-   whom, or any content.
-2. **Audited actions** are those that need an administrative permission (Q1, Q2). The first set comes from Access:
-   assigning and taking back roles (including Owner), the first Owner, creating, changing and deleting custom roles,
-   creating, renaming and deleting groups, and adding and removing group members.
-3. **Policy changes** from M4b-3 (room and channel policies, host-led rooms) are audited once they exist. That spec is
-   being written in parallel; this spec only needs them to publish a domain event with the actor. Guest links (M4d)
-   and the office editor (M5) do the same.
-4. **The list** is a tab "Audit log" in Administration (Q10): newest first, paged, filterable by action type and by
-   person. Each entry reads as a sentence: "Ada made Ben Room Host of Kitchen · 3 Dec, 14:05".
-5. **Entries can't be changed or deleted** by anyone in the app. Only the retention rule removes them (Q3, Q8).
-6. **Nothing is backfilled**: the log starts empty when M4c is installed (Q12).
+- Deleting a group or custom role writes one entry; the assignments it removes don't get entries of their own.
+- The daily purge writes no entry (it would add one line a day and say nothing new).
+
+### CSV export (P-62)
+
+Proposal unless marked:
+
+- **Permission:** `town.audit.read`, the same as the list (P-57). Exporting is reading and is not audited (P-64; Q4
+  asks whether that holds for exports).
+- **Scope:** every entry matching the current action and person filter, not only the loaded pages, newest first.
+- **Built in the client:** the web client pages through `GET /api/audit/entries` and writes the file. It already has
+  the names and the translated sentences, so the server needs no i18n and no name lookup. File name
+  `teamtown-audit-YYYY-MM-DD.csv`.
+- **Columns**, headers in the reader's UI language:
+
+  | EN            | DE             | Content                                                                          |
+  | ------------- | -------------- | -------------------------------------------------------------------------------- |
+  | `Time`        | `Zeitpunkt`    | ISO 8601 in the reader's time zone with offset, e.g. `2026-12-03T14:05:00+01:00` |
+  | `Actor`       | `Wer`          | Display name, "TeamTown" or "Former member" / "Ehemaliges Mitglied"              |
+  | `Action`      | `Aktion`       | The stable action type, e.g. `role.assigned`, untranslated                       |
+  | `Description` | `Beschreibung` | The sentence shown in the list, in the reader's language                         |
+
+- **Leavers:** as in the list, "Former member" / "Ehemaliges Mitglied". No IDs in the file, so it carries nothing the
+  list doesn't show.
+- **Private channels:** "a private channel" / "einem privaten Channel", never the name (ADR-0026). No message text.
+- **Encoding:** UTF-8 with a byte-order mark, quoted per RFC 4180; cells starting with `=`, `+`, `-` or `@` get a
+  leading `'` so spreadsheets don't run them as formulas. The delimiter is Q3.
 
 ## Acceptance criteria
 
-- [ ] Given Ada, an Admin, when she makes Ben Room Host of a room, then the audit log shows one entry with Ada as actor, Ben,
-      Room Host and the room, and the time.
-- [ ] Given the server crashes after a role change was committed, then the entry still appears after the restart, and
-      only once.
-- [ ] Given a moderator deletes someone's message in a private channel (if Q1 includes it), then the entry shows
-      neither the message text nor the channel's name.
-- [ ] Given a Member, when they call the audit API, then it answers `403`, and the tab is not shown.
-- [ ] Given someone walks into a room, switches a door, knocks, joins a call or signs in, then no audit entry is
-      written (Q2).
-- [ ] Given an entry older than the retention period (Q3), then it is gone after the next purge.
-- [ ] Non-spatial path: the log lives only in Administration and is reachable from the top bar and the command palette;
-      there is no world part.
-- [ ] Accessibility: a table with column headers, filters as labelled controls, paging by keyboard, entries readable as
-      text.
-- [ ] i18n: every action type and all strings exist in English and German, using German **du**.
+- [ ] Given Ada, an Admin, when she makes Ben Room Host of Kitchen, then the log shows one entry with Ada, Ben, Room
+      Host, Kitchen and the time.
+- [ ] Given each Access change listed in Behaviour 3, then exactly one entry with the right action type is written.
+- [ ] Given the first person signs in and becomes Owner, then the entry's actor is "TeamTown".
+- [ ] Given a moderator renames, archives or unarchives a channel, or invites someone into a private channel, then one
+      entry is written; given a member adds someone to a public channel, then none is.
+- [ ] Given a moderator deletes someone else's message in a private channel, then the entry shows neither the message
+      text nor the channel's name; given an author deletes their own message, then no entry is written.
+- [ ] Given the server crashes after a role change was committed, then the entry appears after the restart, and only
+      once.
+- [ ] Given someone walks into a room, switches a door, knocks, joins a call, starts a meeting log or signs in, then no
+      entry is written (P-55).
+- [ ] Given Ben's account no longer exists, then entries about him show "Former member" in the list and in the CSV.
+- [ ] Given a Member, when they call `GET /api/audit/entries`, then it answers `403`, and the tab and the
+      Administration entry are not shown.
+- [ ] Given a custom role with only `town.audit.read`, then its holder sees Administration with only the "Audit log"
+      tab.
+- [ ] Given the filter "person: Ben", when Ada downloads the CSV, then it holds every matching entry (across all
+      pages) with the four columns, headers in her language, and nothing else.
+- [ ] Given an entry older than the retention period, then it is gone after the next daily purge; given a younger one,
+      then it stays.
+- [ ] Given an empty log, then the tab explains what is and isn't recorded.
+- [ ] Opening the log or downloading the CSV writes no entry (P-64).
+- [ ] Non-spatial path: the log lives only in Administration, reachable from the top bar and the command palette; there
+      is no world part.
+- [ ] Accessibility: a table with column headers, filters as labelled controls, "Load more" and "Download CSV" by
+      keyboard, entries readable as text.
+- [ ] i18n: every action sentence, the CSV headers and all strings exist in English and German, using German **du**.
 
 ## Permissions
 
-`town.audit.read` (already in the catalogue) for reading. No permission writes entries; only the system does. Whether
-this stays with Owner and Admin is Q4.
+`town.audit.read` (already in the catalogue, P-57) for reading the list and exporting. No permission writes entries;
+only the Audit module does. Administration opens for whoever holds `town.roles.manage` or `town.audit.read`, and each
+tab shows only with its permission (proposal). The retention setting's permission is part of Q1.
 
 ## Domain changes
 
-Proposal, subject to Q7:
+Decided in ADR-0040; the shapes are a proposal:
 
-- **New module `audit`** with the aggregate-less, append-only `AuditEntry`: `entryId` (the source event's ID, for
-  idempotence), `occurredAt`, `actor` (`{ kind: 'person', id }` or `{ kind: 'system' }`), `action`, `subjects` (typed
-  references: person, group, role, scope), `details` (small JSON, never content). No presence data; the arch rules
-  forbid the module from importing Presence.
-- **Access** records domain events and gets an outbox table of its own (ADR-0018), as Messaging and World have:
-  `RoleAssigned`, `RoleRevoked`, `RoleCreated`, `RoleChanged`, `RoleDeleted`, `GroupCreated`, `GroupRenamed`,
-  `GroupDeleted`, `GroupMemberAdded`, `GroupMemberRemoved`, `FirstOwnerClaimed`. Each carries its `actorId`. These are
-  the events [access-administration.md](access-administration.md) deferred to M4c.
-- **Messaging** events used for the log (if Q1 includes them) gain an `actorId`; today `ChannelChanged` and
-  `MessageDeleted` don't carry one.
-- **World** `RoomPolicyChanged` (M4b-3) carries an `actorId`.
-- A scheduled purge deletes entries past retention, like `PurgeExpiredMeetingLogs` (ADR-0027).
+- **New module `audit`** with the append-only `AuditEntry`: `entryId` (the source event's ID, for idempotence),
+  `occurredAt`, `actor` (`{ kind: 'person', id }` or `{ kind: 'system' }`), `action`, `subjects` (typed references:
+  person, group, role, scope, channel, message), `details` (small JSON, never content or names, see Q2). The module
+  has no Presence import (arch rule).
+- **Delivery:** Audit subscribes to the Access and Messaging outboxes (ADR-0018). Today's relay deletes a row when it
+  dispatches it ("at most once"); for Audit an entry must survive a crash (ADR-0040), so the Audit listener writes the
+  entry before the row is deleted, and the insert ignores an `entryId` it already has. Each event needs a stable ID
+  for that (proposal: outbox schema + `seq`).
+- **Access** gets its own outbox and records: `RoleAssigned`, `RoleRevoked`, `FirstOwnerClaimed`, `RoleCreated`,
+  `RoleChanged`, `RoleDeleted`, `GroupCreated`, `GroupRenamed`, `GroupDeleted`, `GroupMemberAdded`,
+  `GroupMemberRemoved`. Each carries `actorId` (none for `FirstOwnerClaimed`). These are the events
+  [access-administration.md](access-administration.md) deferred to M4c; `CachedAccessPolicy` may listen to them too.
+- **Messaging** records, with `actorId`: `ChannelRenamed`, `ChannelArchived`, `ChannelUnarchived`,
+  `ChannelMembersInvited` (private channels only), and `MessageDeleted` gains `actorId` and `authorId` (audited when
+  they differ). `ChannelChanged` stays for realtime.
+- **Purge:** `PurgeExpiredAuditEntries` runs daily and deletes entries older than the retention period.
 
 ## API & realtime contracts
 
-Proposal, in `packages/contracts/src/audit/`, behind `town.audit.read`:
+Proposal, in `packages/contracts/src/audit/`:
 
-- `GET /api/audit/entries?cursor&action&personId` → `{ entries: AuditEntry[], nextCursor }`, newest first. `personId`
-  matches actor or subject. Names are resolved by the client from `/api/people` and friends, as in Administration.
-- Error codes: `not-allowed` (403).
+- `GET /api/audit/entries?cursor&limit&action&personId` → `{ entries: AuditEntry[], nextCursor }`, newest first, behind
+  `town.audit.read`. `personId` matches actor or subject. `limit` defaults to 50, at most 200. Names come from
+  `/api/people`, `/api/floors`, `/api/channels/browse` and the role and group lists, as in Administration; the server
+  sends a private channel as `{ kind: 'channel', private: true }`, without its ID.
 - `GET /api/access/me` gains `canReadAudit`.
+- Error codes: `not-allowed` (403), `invalid-filter` (400).
+- The retention setting's endpoint follows Q1.
 
 No realtime messages: the list loads when opened.
 
 ## Privacy impact
 
-- **Stored:** who changed which right or setting, about whom, and when. This is personal data about the actor and the
-  subject, but organisational, not presence. It needs a retention period (Q3) and a place on the privacy transparency
-  page (P4, M6).
-- **Never stored:** positions, paths, room entries, door switches by people inside a room, knocks, calls, meeting logs
-  or who-met-whom (ADR-0012), message text or private channel names (ADR-0026), sign-ins (Q2).
+- **Stored:** who changed which right or setting, about whom, and when, as IDs. Personal data about actor and subject,
+  but organisational, not presence. Kept for the retention period (P-56) and listed on the privacy transparency page
+  ([privacy-page.md](privacy-page.md), M6).
+- **Never stored:** positions, paths, room entries, door switches, knocks, calls, meeting logs, who-met-whom
+  (ADR-0012), message text, private channel names (ADR-0026), sign-ins, or who read or exported the log (P-55, P-64).
 - **Logged:** the server log (ADR-0030) keeps only the usual request line; entries are not written to Loki.
-- **Leavers:** with IDs only (Q6), a removed person shows as "Former member" and nothing else needs anonymising (A8).
+- **Leavers:** with IDs only (P-59), a removed person shows as "Former member" and nothing needs anonymising (A8).
+- **Export:** the CSV is a copy of personal data on the reader's machine; it holds only what the list shows.
 
 ## UI / design
 
 A fourth tab "Audit log" in Administration (`AuditLogTable` in the [design system](../design/design-system.md)): a
-table with time, actor, action as a sentence, filters above it, "Load more" below. An empty state explains what is and
-isn't recorded ("We note who changed rights and settings. We never note where anyone was."). No world representation.
+table with time, actor and the action as a sentence; the action-type and person filters and "Download CSV" above it;
+"Load more" below. The empty state says what is and isn't recorded ("We note who changed rights and settings. We
+never note where anyone was." / "Wir notieren, wer Rechte und Einstellungen geändert hat. Wo jemand war, notieren wir
+nie."). No world representation.
 
 ## Dependencies
 
-- **M4b-3 room and channel policies** (specced in parallel): must publish `RoomPolicyChanged` and the channel policy
-  equivalent with `actorId`, so M4c can audit them. If M4c ships first, those events join when M4b-3 lands.
-- **M4d guest links** adds its own events (link created, revoked, used) to this log.
+- **M4b-3 room and channel policies** ([access-policies.md](access-policies.md)): publishes its policy events with
+  `actorId` through an outbox; they join the log when M4b-3 lands.
+- **M4d guest links** adds its own events (link created, revoked, used).
 
 ## Open questions
 
-Numbered locally; the lead assigns `P-NN`.
+Raised by the decisions above. Numbered locally; the lead assigns `P-NN`.
 
-**Q1. Which actions does M4c audit?**
+**Q1. Where does the retention setting live, and who may change it? (from P-56)**
 
-- A) Access only (roles, Owners, custom roles, groups). Smallest; leaves moderation untraceable.
-- B) A + channel administration done to others: rename, archive, member changes by someone else, deleting someone
-  else's message (`message.delete.any`). Covers the "who removed that?" case; needs `actorId` on Messaging events.
-- C) B + world: rooms created, renamed, deleted, policies (M4b-3), floor plan published (M5), meeting-log retention
-  setting. Most complete; much of it arrives in later slices anyway.
-- _Recommendation:_ **B** now, and every later slice (M4b-3, M4d, M5) adds its own events, so C grows naturally.
+- A) In Administration, Owners only (`town.owners.manage`), 30–3650 days, and changing it is audited. Matches "the
+  Owner configures"; an Admin can't shorten the log about themselves. Needs a small town-settings store.
+- B) As A, but with `town.manage` (Owner and Admin). One fewer special case; an Admin could shorten the log.
+- C) A server setting `AUDIT_RETENTION_DAYS`, like `MEETING_LOG_RETENTION_DAYS`. Smallest; the operator, not the Owner
+  in the app, decides.
+- _Recommendation:_ **A**.
 
-**Q2. What is deliberately never audited?**
+**Q2. May entries keep the names of non-person things? (from P-59)**
 
-- A) Only actions that need an administrative permission (`town.*`, `*.manage`, `room.policy.manage`,
-  `message.delete.any`, `desk.assign`). Door switches and knocks by people in a room (`room.lock`, `room.admit`), calls,
-  meeting logs and sign-ins are out.
-- B) A + door mode changes. Traceable doors, but it records who was in a room when, which ADR-0012 forbids.
-- C) A + sign-ins. Common in security logs, but it is attendance tracking; Keycloak already keeps login events for the
-  operator if wanted.
-- _Recommendation:_ **A**, written into the spec as a rule.
+"IDs only" makes "Ada renamed a group to …" and "Ada deleted the role (deleted)" unreadable, since a deleted or
+renamed group, role or channel can't be looked up as it was.
 
-**Q3. How long are entries kept?**
-
-- A) Forever. Simplest and complete; conflicts with data minimisation.
-- B) Configurable by the Owner, default 365 days, purged daily like meeting logs (ADR-0027). Matches existing practice;
-  one more setting.
-- C) Fixed 365 days. No setting; some organisations need longer or shorter.
+- A) IDs only, strictly. Deleted things show as "a deleted group/role/channel", renames show only the current name.
+- B) Store old and new names of groups, roles and public channels in `details`; never person names, never private
+  channel names. Readable history; these names are not personal data.
 - _Recommendation:_ **B**.
 
-**Q4. Who may read the log?**
+**Q3. Which CSV delimiter? (from P-62)**
 
-- A) `town.audit.read` as catalogued: Owner and Admin, plus anyone with a custom role holding it. No change.
-- B) Owners only. Admins can't see what other Admins did to them; changes ADR-0038's "Admin holds everything but
-  `town.owners.manage`".
-- _Recommendation:_ **A**.
+- A) Always comma (RFC 4180). Standard; German Excel puts everything into one column unless imported.
+- B) By the reader's language: comma in English, semicolon in German. Opens directly in both Excel variants.
+- C) Always semicolon. Works in German Excel; unusual elsewhere.
+- _Recommendation:_ **B**.
 
-**Q5. Do readers see who did it?**
+**Q4. Is downloading the CSV audited? (from P-62 and P-64)**
 
-- A) Yes, actor and subject by name (private channels stay nameless). Useful for accountability; works councils usually
-  require it.
-- B) Actor pseudonymised for Admins, named for Owners. Less exposure, but "who removed that?" gets no answer.
-- _Recommendation:_ **A**.
-
-**Q6. Are names stored in the entry or looked up?**
-
-- A) IDs only, names resolved when reading. A leaver shows as "Former member"; nothing to anonymise later (A8).
-- B) A copy of the names at the time. Readable after someone left or was renamed, but copies personal data.
-- _Recommendation:_ **A**.
-
-**Q7. How do entries get into the log?**
-
-- A) A new Audit module consumes domain events from each module's outbox (ADR-0018); Access gets an outbox. One entry
-  per committed change, even after a crash; follows the domain model's context map.
-- B) Use cases call an Audit `record()` port synchronously. Simple, but a second write outside the source transaction
-  can be lost, and modules depend on Audit.
-- C) Each module keeps its own audit table, and Audit only reads them. Breaks "never touch another module's tables".
-- _Recommendation:_ **A**. If chosen, it may merit an ADR (new module, Access outbox).
-
-**Q8. How strictly is "append-only" enforced?**
-
-- A) In the application: no update or delete use case, only the purge. Enough against mistakes; an operator with
-  database access can still change rows.
-- B) A + a database trigger that refuses `UPDATE` and allows `DELETE` only for the purge. Little effort, stops
-  accidental edits.
-- C) A hash chain over entries. Detects tampering; more code, and the purge must re-anchor the chain.
-- _Recommendation:_ **A**; self-hosted operators own the database either way.
-
-**Q9. Can the log be exported?**
-
-- A) Not in M4c; the REST API is the machine path. Revisit with data export (A8).
-- B) CSV download of the current filter. Handy for works councils; small effort, one more personal-data export.
-- _Recommendation:_ **A**.
-
-**Q10. Where is the list, and how can it be filtered?**
-
-- A) A tab in Administration, newest first, filters by action type and person. Fits ADR-0038's view; small.
-- B) As A, plus a date range and a scope filter (room, channel). Easier in large towns; more UI.
-- C) A separate view. Duplicates Administration's frame.
-- _Recommendation:_ **A**, with B's filters when a town asks for them.
-
-**Q11. Is reading the log itself audited?**
-
-- A) No. Reading changes nothing, and logging it would track admins' activity.
-- B) Yes, one entry per opening. Shows who looked; adds noise.
-- _Recommendation:_ **A**.
-
-**Q12. What about changes made before M4c?**
-
-- A) Start empty. Honest and simple; existing assignments have no history.
-- B) Write one "existed when the log started" entry per assignment. A baseline, but with a made-up actor and time.
+- A) No, it is reading (P-64). Consistent; nobody sees who exported.
+- B) Yes, one entry "Ada exported the audit log". A copy of personal data leaves TeamTown, so works councils may want
+  to know; it tracks admins a little.
 - _Recommendation:_ **A**.
