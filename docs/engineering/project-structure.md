@@ -24,6 +24,10 @@ teamtown/
 ├── docker/                  Compose files, Caddyfile, Keycloak realm, LiveKit and observability config
 ├── postman/                 Postman CLI collections and environments for REST API tests
 ├── scripts/                 Repository checks: licences, DCO sign-off
+├── tests/
+│   └── e2e/                 Playwright end-to-end tests (`pnpm e2e`)
+├── tools/
+│   └── blender/             Blender scripts for 3D assets (avatar)
 ├── .claude/skills/          Project skills for Claude Code
 ├── .github/                 Workflows, issue and PR templates
 ├── CLAUDE.md
@@ -64,10 +68,12 @@ apps/web ──▶ packages/* ; never ──▶ apps/server
 packages/world-core, contracts, kernel ──▶ no framework dependencies
 ```
 
-## Web client layout (`apps/web/src/`) — proposal
+## Web client layout (`apps/web/src/`)
 
 ```
-app/            Bootstrapping, routing, providers
+app/            Bootstrapping, providers, app shell (no router, ADR-0038)
+api/            REST client and TanStack Query queries
+auth/           Auth client port: OIDC in the browser, system browser + deep link on desktop
 features/       Vertical feature slices: messaging/, meetings/, presence/, editor/, admin/
 world/          R3F scene, camera, avatar rendering, world objects (render only)
 realtime/       WebSocket client, MessagePack codec, reconnect, clock sync; feeds Zustand stores

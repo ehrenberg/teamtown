@@ -75,7 +75,7 @@ These rules are binding. Rules marked **(proposal)** still need confirmation.
 
 - New runtime dependencies need a reason in the PR description. Prefer small, maintained,
   **AGPL-compatible** packages (MIT, Apache-2.0, BSD, ISC, MPL-2.0, LGPL; no SSPL, no proprietary).
-- A licence check runs in CI (proposal).
+- A licence check runs in CI (`pnpm check:licenses`, `scripts/check-licenses.mjs`).
 
 ## 9. Testing
 

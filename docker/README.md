@@ -12,14 +12,18 @@
 | Prometheus                | http://localhost:9090                               |                                    |
 | Loki                      | http://localhost:3100                               |                                    |
 | OTLP (collector)          | `localhost:4317` (gRPC), `localhost:4318` (HTTP)    |                                    |
+| ClamAV (optional)         | `localhost:3310` (`clamd`)                          | enabled via `FILES_CLAMAV_HOST`    |
+
+ClamAV scans file uploads (ADR-0035). It needs a few minutes for its first start; leave `FILES_CLAMAV_HOST` empty in
+the server's `.env` to run without it.
 
 Retention follows the decisions in `docs/architecture/deployment.md`: logs and traces 7 days, metrics 30 days.
 
 Grafana comes with two provisioned dashboards in the folder **TeamTown** (`observability/dashboards/`):
 **TeamTown · Server** (HTTP by route, database client, warnings and errors from Loki) and
 **TeamTown · Realtime** (WebSocket connections, commands by type and outcome, handling time).
-They are read-only in the UI; change the JSON files instead. Dashboards for LiveKit (M2) and the PostgreSQL
-server itself (needs an exporter) follow later.
+They are read-only in the UI; change the JSON files instead. Dashboards for LiveKit and for the PostgreSQL
+server itself (needs an exporter) don't exist yet.
 The OpenTelemetry collector drops presence and message attributes as a privacy safety net (ADR-0012, ADR-0019).
 
 The production Compose setup (Caddy, hostnames, secrets) is part of milestone M6.

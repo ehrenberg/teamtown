@@ -1,7 +1,7 @@
 # TeamTown Documentation
 
-> **Project status: active MVP development.** M0–M2 and M3a–M3c are complete; M3d files is next.
-> Decisions are recorded in ADRs and product documents. Proposals stay explicitly marked, and pending
+> **Project status: active MVP development.** M0–M3, M4a, M4b-1 and M4b-2 are complete; M4b-3 room and channel
+> policies is next. Decisions are recorded in ADRs and product documents. Proposals stay explicitly marked, and pending
 > decisions are tracked in [open questions](product/open-questions.md).
 
 ## Product

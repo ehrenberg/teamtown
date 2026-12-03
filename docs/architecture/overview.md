@@ -137,15 +137,16 @@ sequenceDiagram
     GW-->>B: AvatarPathStarted (same floor)
     PR--)MT: AvatarMoved (domain event)
     MT->>MT: recompute proximity groups
-    MT->>LK: grant A↔B track subscriptions
+    MT->>LK: create room conversation:{id}, tokens for A and B only
     MT--)GW: ConversationFormed{A,B}
     GW-->>A: ConversationFormed
     GW-->>B: ConversationFormed
-    A->>LK: subscribe to B audio (spatial volume by distance)
+    A->>LK: join conversation room (spatial volume by distance)
 ```
 
 Key points: **the server is authoritative** over position and over who may hear whom. Clients only
-animate and attenuate volume. Who may receive which track is enforced in LiveKit by the server.
+animate and attenuate volume. Who may hear whom is enforced by the server through LiveKit room membership: one LiveKit room per
+conversation, tokens only for its participants ([ADR-0032](adr/0032-livekit-room-per-conversation.md)).
 
 ### 6.2 Knocking on a room
 
@@ -163,17 +164,17 @@ animate and attenuate volume. Who may receive which track is enforced in LiveKit
 
 ## 7. Cross-cutting concepts
 
-| Concept                        | Approach                                                                                                                                                                                                                                  |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Architecture style**         | Modular monolith, DDD, hexagonal (ports and adapters) per module ([ADR-0004](adr/0004-modular-monolith-ddd-hexagonal.md))                                                                                                                 |
-| **Inter-module communication** | Synchronously via a module's public application API (facade) only. Asynchronously via domain events on an in-process event bus. Never import another module's internals.                                                                  |
-| **Contracts**                  | REST: OpenAPI generated from DTOs. Realtime: Zod schemas in `packages/contracts`, documented as AsyncAPI ([ADR-0007](adr/0007-realtime-websocket-messagepack.md))                                                                         |
-| **Errors**                     | Expected business failures are returned as `Result` values in the domain and application layers. Exceptions are reserved for programming errors and infrastructure failures. All are mapped to RFC 9457 problem details at the HTTP edge. |
-| **Authorization**              | Each application command checks permissions through the `AccessPolicy` port ([permissions.md](permissions.md))                                                                                                                            |
-| **Privacy**                    | Presence is in-memory only. No telemetry ([ADR-0024](adr/0024-search-postgres-fts-no-telemetry.md)). See [privacy-and-security.md](privacy-and-security.md)                                                                               |
-| **i18n**                       | All UI strings in message catalogues (EN base, DE). Server errors carry codes, never translated text.                                                                                                                                     |
-| **Observability**              | Structured JSON logs, OpenTelemetry traces and metrics, full Grafana stack always on ([ADR-0019](adr/0019-observability-full-stack.md)); no personal data in any telemetry                                                                |
-| **Configuration**              | Environment variables validated at startup (fail fast), documented in `.env.example`                                                                                                                                                      |
+| Concept                        | Approach                                                                                                                                                                                                                                                              |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Architecture style**         | Modular monolith, DDD, hexagonal (ports and adapters) per module ([ADR-0004](adr/0004-modular-monolith-ddd-hexagonal.md))                                                                                                                                             |
+| **Inter-module communication** | Synchronously via a module's public application API (facade) only. Asynchronously via domain events on an in-process event bus. Never import another module's internals.                                                                                              |
+| **Contracts**                  | REST: Zod schemas in `packages/contracts`, tested with Postman CLI collections (`postman/`); an OpenAPI document is not generated yet. Realtime: Zod schemas in `packages/contracts`, documented as AsyncAPI ([ADR-0007](adr/0007-realtime-websocket-messagepack.md)) |
+| **Errors**                     | Expected business failures are returned as `Result` values in the domain and application layers. Exceptions are reserved for programming errors and infrastructure failures. All are mapped to RFC 9457 problem details at the HTTP edge.                             |
+| **Authorization**              | Each application command checks permissions through the `AccessPolicy` port ([permissions.md](permissions.md))                                                                                                                                                        |
+| **Privacy**                    | Presence is in-memory only. No telemetry ([ADR-0024](adr/0024-search-postgres-fts-no-telemetry.md)). See [privacy-and-security.md](privacy-and-security.md)                                                                                                           |
+| **i18n**                       | All UI strings in message catalogues (EN base, DE). Server errors carry codes, never translated text.                                                                                                                                                                 |
+| **Observability**              | Structured JSON logs, OpenTelemetry traces and metrics, full Grafana stack always on ([ADR-0019](adr/0019-observability-full-stack.md)); no personal data in any telemetry                                                                                            |
+| **Configuration**              | Environment variables validated at startup (fail fast), documented in `.env.example`                                                                                                                                                                                  |
 
 ## 8. Further documents
 

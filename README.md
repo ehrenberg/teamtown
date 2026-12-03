@@ -7,8 +7,8 @@ Open-source, self-hostable team communication in a soft low-poly isometric repli
 
 ---
 
-> 🚧 **Status: active MVP development.** M0–M2 and M3a–M3c (channels/DMs; threads, mentions and
-> reactions; room walls) are complete. Files are next in the [roadmap](docs/product/roadmap.md).
+> 🚧 **Status: active MVP development.** M0–M3 (walk, talk, write) and M4a–M4b-2 (access core, administration,
+> custom roles) are complete. Room and channel policies (M4b-3) are next in the [roadmap](docs/product/roadmap.md).
 > Start with the [documentation](docs/README.md).
 
 ## What is TeamTown?

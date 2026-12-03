@@ -4,7 +4,7 @@
 
 ```
                 ▲  E2E (few)            Playwright: web + Electron, critical journeys
-               ▲▲▲ Contract             Zod schemas, OpenAPI/AsyncAPI, API collections
+               ▲▲▲ Contract             Zod schemas, AsyncAPI, Postman API collections
              ▲▲▲▲▲ Integration          Module with real PostgreSQL (Testcontainers), LiveKit mocked
           ▲▲▲▲▲▲▲▲ Unit (many)          Domain + application with in-memory adapters (Vitest)
 ```
@@ -16,7 +16,7 @@
 | **Permissions**        | Table-driven matrix: actor × assignment × permission × resource → expected       | Vitest                                                           |
 | **Architecture**       | Layer and module boundaries, "Presence has no persistence adapter"               | dependency-cruiser                                               |
 | **Integration**        | Repositories, migrations, REST endpoints, realtime gateway with a real WebSocket | Vitest + Testcontainers (PostgreSQL)                             |
-| **Contract**           | Realtime messages round-trip through MessagePack + Zod; REST against OpenAPI     | Vitest; Postman CLI collections for the REST API (in `postman/`) |
+| **Contract**           | Realtime messages round-trip through MessagePack + Zod; REST via Postman CLI     | Vitest; Postman CLI collections for the REST API (in `postman/`) |
 | **Component**          | UI components, accessibility checks                                              | Testing Library + axe                                            |
 | **Visual**             | Design-system components, world snapshots                                        | Storybook + visual regression (proposal)                         |
 | **E2E**                | Login → walk → talk → message → knock, in two browsers at once                   | Playwright (also drives Electron)                                |

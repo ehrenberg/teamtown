@@ -2,7 +2,8 @@
 
 Decided: **LiveKit** as WebRTC SFU, including its built-in TURN ([ADR-0008](adr/0008-audio-video-livekit.md)).
 TeamTown never handles media streams itself. It decides **who may hear and see whom**, and LiveKit
-enforces it. The mapping below is decided ([ADR-0022](adr/0022-realtime-and-media-topology.md)).
+enforces it. The mapping below is decided ([ADR-0022](adr/0022-realtime-and-media-topology.md); its proximity part is
+superseded by [ADR-0032](adr/0032-livekit-room-per-conversation.md)).
 
 ## 1. Principle: the server controls who is in which room
 
