@@ -28,6 +28,8 @@
     "test:watch": "vitest",
     "e2e": "pnpm --filter @teamtown/e2e e2e",
     "api:test": "postman collection run \"postman/collections/TeamTown API\" -e postman/environments/Local.environment.yaml",
+    "load:realtime": "docker run --rm --network host -v \"$PWD\":/repo:ro -w /repo grafana/k6:2.4.0 run tests/load/realtime.js",
+    "load:api": "docker run --rm --network host -v \"$PWD\":/repo:ro -w /repo grafana/k6:2.4.0 run tests/load/api.js",
     "arch": "depcruise apps packages --config .dependency-cruiser.cjs",
     "check:licenses": "node scripts/check-licenses.mjs",
     "check:dco": "node scripts/check-dco.mjs",

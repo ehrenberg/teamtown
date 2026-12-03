@@ -1,0 +1,11 @@
+{
+  "name": "@teamtown/load",
+  "version": "0.0.0",
+  "private": true,
+  "description": "k6 load tests (realtime gateway, REST API) against the running dev stack; run via the root load:* scripts.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "devDependencies": {
+    "@teamtown/contracts": "workspace:*"
+  }
+}
