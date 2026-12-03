@@ -1,7 +1,8 @@
 # Permissions Model (Scoped RBAC)
 
 Decided: **scoped role-based access control** ([ADR-0011](adr/0011-authorization-scoped-rbac.md)).
-The permission and role catalogue below is decided (P-33, [ADR-0036](adr/0036-govern-milestone-rules.md)).
+The permission and role catalogue below is decided (P-33, [ADR-0036](adr/0036-govern-milestone-rules.md)); ADR-0041
+changed Room Host and Channel Moderator ([ADR-0041](adr/0041-policies-slicing-and-role-catalogue.md)).
 
 ## 1. Concepts
 
@@ -19,11 +20,11 @@ Assignment   = (principal, role, scope)      principal = person or group
 A resource marked **private** (private channel, private room) **stops inheritance** of _access_
 permissions (`*.read`, `room.enter`). Only explicit assignments or memberships at that resource grant
 access. A room's door mode (`locked` included) is live state, not privacy. People without `room.enter` at a private
-room may knock and be let in (P-41, M4b-3). Town admins can still _manage_ (rename, archive), but cannot read private content.
+room may knock and be let in (P-41, P-107); only assignments at the room itself count for a private room (P-106). Town admins can still _manage_ (rename, archive), but cannot read private content.
 This rule is decided ([ADR-0026](adr/0026-admin-access-and-meeting-logs.md)): no permission and no break-glass mechanism grants reading private content.
 
 **Host-led rooms** (ADR-0038, M4b-3) stop the inheritance of `room.lock` and `room.admit` in the same way: only roles
-assigned at the room or its floor grant them there; Owner and Admin at town scope don't count (P-44).
+assigned at the room or its floor grant them there; Owner and Admin at town scope don't count (P-44, ADR-0041).
 
 **No explicit deny.** Only grants exist, which keeps the model explainable: "Why can Ben do X?" always has a positive answer listing the granting assignments.
 
@@ -45,8 +46,8 @@ assigned at the room or its floor grant them there; Owner and Admin at town scop
 | **Admin**             | town           | everything except `town.owners.manage`                                                                                                                                                                                                                        |
 | **Member**            | town           | world view, enter rooms, switch doors and answer knocks from inside (not in host-led rooms), start logged meetings, calls, DMs, post in readable channels, create public and private channels, claim desk; everyone but guests holds it without an assignment |
 | **Guest**             | room / channel | enter the shared room, join its call, read and post in the shared channel; can only reply to DMs that members start _(decided)_                                                                                                                               |
-| **Room Host**         | room           | `room.admit`, `room.lock`, `room.policy.manage` (from M4b-3, P-43), `meeting.log.start`, `call.mute.others`, `call.remove.others`                                                                                                                             |
-| **Channel Moderator** | channel        | `channel.manage`, `message.delete.any`, `message.pin`                                                                                                                                                                                                         |
+| **Room Host**         | room           | `room.enter`, `room.admit`, `room.lock`, `room.policy.manage`, `meeting.log.start`, `call.mute.others`, `call.remove.others`                                                                                                                                  |
+| **Channel Moderator** | channel        | `channel.manage`, `message.post.announcement`, `message.delete.any`, `message.pin`                                                                                                                                                                            |
 | **Editor**            | town or floor  | `world.edit`                                                                                                                                                                                                                                                  |
 
 Admins can create **custom roles** by composing permissions, for example "Team Lead" = Room Host +
