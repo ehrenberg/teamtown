@@ -14,7 +14,7 @@ function Mention({ personId }: { readonly personId: string }) {
   const mine = personId === myPersonId;
   return (
     <span
-      className={`rounded-sm px-0.5 font-medium ${mine ? 'bg-terracotta-500 text-white' : 'bg-terracotta-100 text-terracotta-900'}`}
+      className={`rounded-sm px-0.5 font-medium ${mine ? 'bg-action-primary text-white' : 'bg-terracotta-100 text-terracotta-900'}`}
     >
       @{nameOf(personId) ?? t('chat.someone')}
     </span>

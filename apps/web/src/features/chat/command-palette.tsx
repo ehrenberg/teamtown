@@ -243,7 +243,7 @@ function PaletteBody({ onRun }: { readonly onRun: () => void }) {
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+          className="min-w-0 flex-1 rounded-sm bg-transparent text-sm placeholder:text-text-secondary"
         />
       </div>
       {openChannel && (

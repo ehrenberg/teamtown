@@ -5,6 +5,7 @@ import { SmilePlus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiDelete, apiSend } from '../../api/api-client.ts';
+import { formatList } from '../../lib/list-format.ts';
 import { channelPath } from './composer.tsx';
 
 /** The quick bar (decided 2026-11-01, ADR-0034). */
@@ -38,7 +39,7 @@ export function ReactionChips({
   readonly canReact: boolean;
   readonly onError: (failure: unknown) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (message.reactions.length === 0) return null;
   return (
     <ul aria-label={t('chat.reactions')} className="mt-1 flex flex-wrap gap-1">
@@ -48,7 +49,11 @@ export function ReactionChips({
         const more = reaction.personIds.length - names.length;
         const label = t('chat.reactionLabel', {
           emoji: reaction.emoji,
-          names: more > 0 ? t('chat.namesAndMore', { names: names.join(', '), count: more }) : names.join(', '),
+          // Before "and N more" the names take no conjunction of their own.
+          names:
+            more > 0
+              ? t('chat.namesAndMore', { names: names.join(', '), count: more })
+              : formatList(names, i18n.language),
           count: reaction.personIds.length,
         });
         return (
@@ -111,7 +116,7 @@ export function ReactionPicker({ onPick }: { readonly onPick: (emoji: string) =>
             <EmojiPicker.Search
               aria-label={t('chat.searchEmoji')}
               placeholder={t('chat.searchEmoji')}
-              className="m-2 rounded-md border border-border-subtle bg-surface-sunken px-2 py-1 text-sm"
+              className="m-2 rounded-md border border-border-subtle bg-surface-sunken px-2 py-1 text-sm placeholder:text-text-secondary"
             />
             <EmojiPicker.Viewport className="relative flex-1 outline-hidden">
               <EmojiPicker.Loading className="absolute inset-0 grid place-items-center text-sm text-text-secondary">

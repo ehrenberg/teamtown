@@ -12,12 +12,13 @@ import { channelPath, Composer, MentionTextarea } from './composer.tsx';
 import { MessageBody } from './message-body.tsx';
 import { flatten } from './message-cache.ts';
 import { QUICK_EMOJI, ReactionChips, ReactionPicker, toggleReaction } from './reactions.tsx';
+import { onToolbarKeyDown, syncToolbar } from './toolbar-keys.ts';
 
 const toolButton = 'grid size-7 place-items-center rounded-sm hover:bg-neutral-100';
 
 /**
  * One message: author, body, reactions and, for roots, the thread summary that expands the replies inline
- * (ADR-0034), and its files (P-20). On hover or focus a toolbar offers quick reactions, the picker, "Reply in thread",
+ * (ADR-0034), and its files (P-20). On hover or keyboard focus a toolbar offers quick reactions, the picker, "Reply in thread",
  * pinning (P-24), edit and delete.
  */
 export function MessageItem({
@@ -57,6 +58,10 @@ export function MessageItem({
   const mentionsMe = myPersonId !== null && message.mentions.includes(myPersonId);
   const mayPin = channel.canPin && !message.deleted;
   const mayDelete = (isMine && open) || channel.canDeleteAny;
+  const toolbar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    syncToolbar(toolbar.current);
+  });
   const report = (failure: unknown) => {
     setError(errorText(failure, t));
   };
@@ -129,10 +134,13 @@ export function MessageItem({
         )}
 
         {!editing && !message.deleted && (canReact || mayPin || mayDelete || (isMine && open)) && (
+          // Hidden by opacity only, so the keyboard reaches it: one tab stop, the arrow keys move along (B1).
           <div
+            ref={toolbar}
             role="toolbar"
             aria-label={t('chat.messageActions')}
-            className="absolute -top-3 right-1 hidden items-center gap-0.5 rounded-sm bg-surface-raised p-0.5 shadow-raised group-focus-within:flex group-hover:flex"
+            onKeyDown={onToolbarKeyDown}
+            className="pointer-events-none absolute -top-3 right-1 flex items-center gap-0.5 rounded-sm bg-surface-raised p-0.5 opacity-0 shadow-raised group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
           >
             {canReact &&
               QUICK_EMOJI.map((emoji) => (

@@ -71,7 +71,7 @@ export function ThreadsView() {
                     {title}
                   </button>
                   {unreadCount > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-terracotta-500 px-1.5 font-semibold text-white">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-action-primary px-1.5 font-semibold text-white">
                       <span aria-hidden="true" className="size-1.5 rounded-full bg-white" />
                       {t('chat.newReplies', { count: unreadCount })}
                     </span>

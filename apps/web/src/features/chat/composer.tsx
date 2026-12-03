@@ -5,6 +5,7 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { apiSend } from '../../api/api-client.ts';
 import { messagesKey, repliesKey, usePeople } from '../../api/queries.ts';
+import { formatList } from '../../lib/list-format.ts';
 import { usePresenceStore } from '../../stores/presence-store.ts';
 import { errorText, type Person } from './chat-shared.ts';
 import { AttachButton, DraftFiles } from './draft-files.tsx';
@@ -187,7 +188,7 @@ export function MentionTextarea({
           setQuery(null);
         }}
         onKeyDown={onKeyDown}
-        className="w-full resize-none rounded-md border border-border-subtle bg-surface-sunken px-3 py-2 text-sm"
+        className="w-full resize-none rounded-md border border-border-subtle bg-surface-sunken px-3 py-2 text-sm placeholder:text-text-secondary"
       />
       <div
         id={listId}
@@ -245,7 +246,7 @@ export function Composer({
   readonly focusOnMount?: boolean;
   readonly uploads?: Uploads;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const people = usePeople();
   const myPersonId = usePresenceStore((state) => state.myPersonId);
@@ -312,7 +313,10 @@ export function Composer({
       {outsiders.length > 0 && (
         <div role="status" className="mb-1.5 flex items-center gap-2 rounded-md bg-ochre-100 px-2 py-1.5 text-xs">
           <span className="flex-1">
-            {t('chat.notInChannel', { names: outsiders.map(nameOf).join(', '), count: outsiders.length })}
+            {t('chat.notInChannel', {
+              names: formatList(outsiders.map(nameOf), i18n.language),
+              count: outsiders.length,
+            })}
           </span>
           {canAddPeople(channel, myPersonId) && (
             <Button variant="secondary" onClick={addOutsiders}>

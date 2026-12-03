@@ -16,6 +16,7 @@ import { flatten } from './message-cache.ts';
 import { MessageItem } from './message-item.tsx';
 import { PinnedView } from './pinned-view.tsx';
 import { ThreadsView } from './threads-view.tsx';
+import { useQuietHistory } from './use-quiet-history.ts';
 import { useUploads, type Uploads } from './use-uploads.ts';
 
 const GENERAL_CHANNEL_ID = 'general';
@@ -48,7 +49,20 @@ export function ChatPanel() {
     };
   }, []);
 
-  if (!openChannelId && !threadsOpen) return null;
+  // Closing the panel gives the focus back to what opened it, if the focus was in the panel (WCAG 2.4.3).
+  const isOpen = openChannelId !== null || threadsOpen;
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement;
+    const element = panel.current;
+    return () => {
+      const focus = document.activeElement;
+      const lost = !focus || focus === document.body || element?.contains(focus) === true;
+      if (lost && opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
   return (
     <aside
       ref={panel}
@@ -182,7 +196,7 @@ function ChannelHeader({ channel, title }: { readonly channel: ChannelSummary; r
           {pinnedCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-terracotta-500 px-1 text-center text-xs leading-4 font-semibold text-white"
+              className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-action-primary px-1 text-center text-xs leading-4 font-semibold text-white"
             >
               {pinnedCount}
             </span>
@@ -278,6 +292,7 @@ function MessageList({
   const day = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'full' });
   const time = new Intl.DateTimeFormat(i18n.language, { timeStyle: 'short' });
   const byId = new Map(messages.map((message) => [message.messageId, message]));
+  const quiet = useQuietHistory(messages[0]?.messageId);
 
   // Stay at the newest message while reading at the bottom.
   useLayoutEffect(() => {
@@ -336,7 +351,7 @@ function MessageList({
         </p>
       )}
       {history.isSuccess && messages.length === 0 && <p className="text-sm text-text-secondary">{t('chat.empty')}</p>}
-      <ol role="log" aria-live="polite" aria-label={t('chat.messages')} className="flex flex-col">
+      <ol role="log" aria-live={quiet ? 'off' : 'polite'} aria-label={t('chat.messages')} className="flex flex-col">
         {messages.map((message, index) => {
           const previous = messages[index - 1];
           const posted = new Date(message.postedAt);

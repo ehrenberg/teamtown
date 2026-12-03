@@ -10,6 +10,9 @@ import { channelTitle } from './chat-shared.ts';
 
 const byName = (a: ChannelSummary, b: ChannelSummary) =>
   Number(a.archived) - Number(b.archived) || (a.name ?? '').localeCompare(b.name ?? '');
+/** The open entry: a bar and bold text as well as the background, not colour alone (WCAG 1.4.1). */
+const CURRENT =
+  'aria-[current]:bg-neutral-200 aria-[current]:font-semibold aria-[current]:shadow-[inset_3px_0_0_0_var(--color-action-primary)]';
 const byLatest = (a: ChannelSummary, b: ChannelSummary) => (b.lastMessageAt ?? '').localeCompare(a.lastMessageAt ?? '');
 
 /** Channels and DMs in the sidebar (ADR-0033): the non-spatial way into the chat. */
@@ -46,7 +49,7 @@ export function ChannelList() {
           onClick={() => {
             useChatStore.getState().open(channel.channelId);
           }}
-          className={`flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-neutral-200 aria-[current]:bg-neutral-200 ${
+          className={`flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-neutral-200 ${CURRENT} ${
             channel.archived ? 'text-text-secondary' : ''
           }`}
         >
@@ -60,7 +63,7 @@ export function ChannelList() {
             </span>
           )}
           {unread > 0 && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-terracotta-500 px-1.5 text-xs font-semibold text-white">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-action-primary px-1.5 text-xs font-semibold text-white">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-white" />
               {unread}
               <span className="sr-only">{t('chat.unread', { count: unread })}</span>
@@ -100,12 +103,12 @@ export function ChannelList() {
         onClick={() => {
           useChatStore.getState().openThreads();
         }}
-        className="mt-6 flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-neutral-200 aria-[current]:bg-neutral-200"
+        className={`mt-6 flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-neutral-200 ${CURRENT}`}
       >
         <MessagesSquare aria-hidden="true" className="size-4 text-text-secondary" />
         <span className={`flex-1 ${unreadReplies > 0 ? 'font-semibold' : ''}`}>{t('chat.threads')}</span>
         {unreadReplies > 0 && (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-terracotta-500 px-1.5 text-xs font-semibold text-white">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-action-primary px-1.5 text-xs font-semibold text-white">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-white" />
             {unreadReplies}
             <span className="sr-only">{t('chat.unreadReplies', { count: unreadReplies })}</span>
