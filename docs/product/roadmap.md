@@ -62,7 +62,17 @@ deferred. **M3 Write is complete.**
 guest links. M4a Access core specified and done on 2026-11-04 (P-33–P-35, [feature spec](../features/access-core.md)). M4b slicing decided on 2026-11-04 (ADR-0038): M4b-1 administration → M4b-2 custom roles → M4b-3 policies.
 M4b-1 specified and done on 2026-11-04 ([feature spec](../features/access-administration.md)). M4b-2 custom roles
 specified and done on 2026-11-12 (P-36–P-39, [feature spec](../features/access-custom-roles.md)). M4b-3 room and channel
-policies is next.
+policies specified on 2026-12-03 (P-40–P-53, P-105–P-118, P-124–P-126, ADR-0041,
+[feature spec](../features/access-policies.md)) and split into M4b-3a host-led and private rooms → M4b-3b channel
+policies (alongside 3a) → M4b-3c door mode, audio isolation, capacity, room wall. M4c audit log specified on 2026-12-03
+(P-54–P-65, P-119–P-122, ADR-0040, [feature spec](../features/access-audit-log.md)); built after M4b-3 (P-127).
+
+**M5 notes:** overview specified on 2026-12-03 ([draft spec](../features/world-office-editor.md)); slicing decided
+(P-66: editor core → tracing image → catalogue → wizard), P-83 and P-84 still open.
+
+**M6 notes:** pulled forward on 2026-12-03 (ADR-0039 agent round): a11y and i18n audit with fixes
+([report](../quality/2026-12-a11y-i18n-audit.md)), k6 load tests at 50 people per floor (P-94–P-97, P-104), privacy page
+specified as a draft ([spec](../features/privacy-page.md), P-85–P-93 open).
 
 M2 and M3 can be developed in parallel by different contributors because they are separate bounded
 contexts ([domain model](../architecture/domain-model.md)).

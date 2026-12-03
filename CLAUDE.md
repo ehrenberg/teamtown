@@ -6,8 +6,9 @@ room meetings (open/knock/locked), channels and DMs with scoped roles.
 
 **Status: M0–M3, M4a, M4b-1 and M4b-2 complete.** Channels/DMs, threads/mentions/reactions, room walls, files, pinning, search, the
 first part of the command palette, the Access core (`AccessPolicy`, built-in roles, first Owner) and administration of
-roles and groups, and custom roles are done; the next roadmap slice is M4b-3 room and channel policies (ADR-0038) and
-requires a feature spec and product-owner decisions before implementation.
+roles and groups, and custom roles are done. Specs for M4b-3 policies (ADR-0041) and M4c audit log (ADR-0040) are
+decided; next is implementing M4b-3a and M4b-3b in parallel (fold P-124–P-126 into the spec first), then M4c. M5's
+decisions P-66–P-82 still need folding into its draft spec. Open questions: P-83, P-84, P-85–P-93, P-128.
 `docs/` is the source of truth for decisions.
 
 ## Golden rules
