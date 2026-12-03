@@ -16,10 +16,14 @@ Assignment   = (principal, role, scope)      principal = person or group
 (directly or via a group) **at the resource's scope or any parent scope** contains the permission.
 
 **Inheritance and privacy:** Permissions are inherited downwards (town → floor → room, town → channel).
-A resource marked **private** (private channel, `locked` room) **stops inheritance** of _access_
+A resource marked **private** (private channel, private room) **stops inheritance** of _access_
 permissions (`*.read`, `room.enter`). Only explicit assignments or memberships at that resource grant
-access. Town admins can still _manage_ (rename, archive), but cannot read private content.
+access. A room's door mode (`locked` included) is live state, not privacy. People without `room.enter` at a private
+room may knock and be let in (P-41, M4b-3). Town admins can still _manage_ (rename, archive), but cannot read private content.
 This rule is decided ([ADR-0026](adr/0026-admin-access-and-meeting-logs.md)): no permission and no break-glass mechanism grants reading private content.
+
+**Host-led rooms** (ADR-0038, M4b-3) stop the inheritance of `room.lock` and `room.admit` in the same way: only roles
+assigned at the room or its floor grant them there; Owner and Admin at town scope don't count (P-44).
 
 **No explicit deny.** Only grants exist, which keeps the model explainable: "Why can Ben do X?" always has a positive answer listing the granting assignments.
 
@@ -35,15 +39,15 @@ This rule is decided ([ADR-0026](adr/0026-admin-access-and-meeting-logs.md)): no
 
 ## 3. Built-in roles
 
-| Role                  | Typical scope  | Contains (summary)                                                                                                                                                                                                                    |
-| --------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Owner**             | town           | everything; only people hold it, and at least one remains (ADR-0038)                                                                                                                                                                  |
-| **Admin**             | town           | everything except `town.owners.manage`                                                                                                                                                                                                |
-| **Member**            | town           | world view, enter rooms, switch doors and answer knocks from inside, start logged meetings, calls, DMs, post in readable channels, create public and private channels, claim desk; everyone but guests holds it without an assignment |
-| **Guest**             | room / channel | enter the shared room, join its call, read and post in the shared channel; can only reply to DMs that members start _(decided)_                                                                                                       |
-| **Room Host**         | room           | `room.admit`, `room.lock`, `meeting.log.start`, `call.mute.others`, `call.remove.others`                                                                                                                                              |
-| **Channel Moderator** | channel        | `channel.manage`, `message.delete.any`, `message.pin`                                                                                                                                                                                 |
-| **Editor**            | town or floor  | `world.edit`                                                                                                                                                                                                                          |
+| Role                  | Typical scope  | Contains (summary)                                                                                                                                                                                                                                            |
+| --------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Owner**             | town           | everything; only people hold it, and at least one remains (ADR-0038)                                                                                                                                                                                          |
+| **Admin**             | town           | everything except `town.owners.manage`                                                                                                                                                                                                                        |
+| **Member**            | town           | world view, enter rooms, switch doors and answer knocks from inside (not in host-led rooms), start logged meetings, calls, DMs, post in readable channels, create public and private channels, claim desk; everyone but guests holds it without an assignment |
+| **Guest**             | room / channel | enter the shared room, join its call, read and post in the shared channel; can only reply to DMs that members start _(decided)_                                                                                                                               |
+| **Room Host**         | room           | `room.admit`, `room.lock`, `room.policy.manage` (from M4b-3, P-43), `meeting.log.start`, `call.mute.others`, `call.remove.others`                                                                                                                             |
+| **Channel Moderator** | channel        | `channel.manage`, `message.delete.any`, `message.pin`                                                                                                                                                                                                         |
+| **Editor**            | town or floor  | `world.edit`                                                                                                                                                                                                                                                  |
 
 Admins can create **custom roles** by composing permissions, for example "Team Lead" = Room Host +
 Channel Moderator for the team's floor.
