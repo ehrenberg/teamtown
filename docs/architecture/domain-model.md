@@ -47,6 +47,7 @@ Use these terms consistently in code, UI, docs and conversations. Code identifie
 | **Guest**           | An external person with access limited to explicitly shared resources                                    | `role: guest`                              |
 | **Role**            | A named set of permissions                                                                               | `Role`                                     |
 | **Scope**           | Where a role assignment applies: town, floor, room or channel                                            | `Scope`                                    |
+| **Audit entry**     | One recorded administrative change: when, who, what, to what. Never presence or content                  | `AuditEntry`                               |
 
 ## 2. Bounded contexts
 
