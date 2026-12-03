@@ -6,10 +6,7 @@ import { useRealtime } from '../../realtime/realtime-context.tsx';
 import { conversationOf, useConversationStore } from '../../stores/conversation-store.ts';
 import { useMediaStore } from '../../stores/media-store.ts';
 import { usePresenceStore } from '../../stores/presence-store.ts';
-
-const isTyping = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+import { shortcutAllowed } from './keyboard-shortcuts.ts';
 
 const toggleMicrophone = () => {
   const { microphone, setMicrophone } = useMediaStore.getState();
@@ -22,7 +19,7 @@ export function MicrophoneToggle() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'KeyM' || isTyping(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.code !== 'KeyM' || !shortcutAllowed(event)) return;
       event.preventDefault();
       toggleMicrophone();
     };

@@ -66,6 +66,10 @@ export type WalkKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
  * takes a variable time, so each step presses until the client really sent a MoveTo.
  */
 export async function walk(session: Session, keys: readonly WalkKey[]) {
+  // Walking keys only act while the focus rests on the page, not on a button clicked before (WCAG 2.1.4).
+  await session.page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  });
   for (const key of keys) {
     const sent = framesOf(session, 'sent', 'MoveTo', 0).length;
     await expect

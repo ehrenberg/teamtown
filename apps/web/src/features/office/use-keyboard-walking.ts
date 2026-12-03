@@ -3,11 +3,8 @@ import { useEffect } from 'react';
 import type { RealtimeClient } from '../../realtime/realtime-client.ts';
 import { serverClock } from '../../shared/server-clock.ts';
 import { usePresenceStore } from '../../stores/presence-store.ts';
+import { shortcutAllowed } from './keyboard-shortcuts.ts';
 import { stepForKey } from './keyboard-steps.ts';
-
-const isTyping = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
 /**
  * WASD / arrow keys walk one tile at a time. The step is predicted locally for instant feedback and
@@ -18,7 +15,7 @@ export function useKeyboardWalking(grid: FloorGrid | null, realtime: RealtimeCli
     if (!grid) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const step = stepForKey(event.code);
-      if (!step || isTyping(event.target) || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!step || !shortcutAllowed(event)) return;
       event.preventDefault();
 
       const { avatars, myPersonId, predictMovement } = usePresenceStore.getState();
