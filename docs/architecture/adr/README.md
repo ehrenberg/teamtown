@@ -45,3 +45,4 @@ See [ADR-0001](0001-record-architecture-decisions.md) for the process. New ADRs 
 | [0038](0038-administration-rules.md)                 | Administration (M4b): slicing, admin view, host-led rooms, owners       | Accepted                                     |
 | [0039](0039-parallel-agent-workflow.md)              | Parallel work with role agents                                          | Accepted                                     |
 | [0040](0040-audit-module-from-outbox-events.md)      | Audit module fed from outbox events                                     | Accepted                                     |
+| [0041](0041-policies-slicing-and-role-catalogue.md)  | Policies (M4b-3): slicing and changes to the built-in roles             | Accepted                                     |
