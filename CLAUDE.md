@@ -105,6 +105,12 @@ The Ponytail plugin is enabled at level `lite` (ADR-0037): it steers towards the
 smaller options. It never overrides this file: specs, ADRs and the golden rules decide what gets built, and leaving
 something out that a spec asks for is a product decision for the owner.
 
+## Parallel agents
+
+Role agents in `.claude/agents/` (`spec-writer`, `server-dev`, `web-dev`, `qa`, `ops`, `reviewer`) work in parallel, each
+in its own worktree, and merge themselves by fast-forward after `pnpm check` and `/pr-review`. Product questions are
+bundled by the lead session, which alone edits the shared status files (ADR-0039, `docs/engineering/workflow.md`).
+
 ## Project skills
 
 - `/pr-review`: review a branch before its PR (CI checks, Ponytail, TeamTown rules); run it before every PR (ADR-0037)

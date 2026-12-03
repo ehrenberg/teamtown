@@ -37,6 +37,29 @@ Without Claude Code, go through the rules in section 4 of `.claude/skills/pr-rev
 asks once to trust it. To update it, read what the new release's hooks do, change `ref` and commit that. To opt out,
 set `"ponytail@ponytail": false` in your `.claude/settings.local.json`.
 
+## Parallel work with agents
+
+Decided in [ADR-0039](../architecture/adr/0039-parallel-agent-workflow.md). Role agents live in `.claude/agents/`:
+
+| Agent         | Does                                                                          |
+| ------------- | ----------------------------------------------------------------------------- |
+| `spec-writer` | Drafts a feature spec; every undecided point becomes options + recommendation |
+| `server-dev`  | Server work in one bounded context, test-driven, from a decided spec          |
+| `web-dev`     | Web client work, EN + DE, tokens, a11y, list mode, from a decided spec        |
+| `qa`          | End-to-end, contract and load tests; a11y and i18n audits as reports          |
+| `ops`         | Compose, CI, website, backups; outward-facing steps only after the owner's go |
+| `reviewer`    | Read-only second review of another agent's branch                             |
+
+1. The lead (your own Claude Code session) splits the work into independent streams and starts one agent per stream,
+   each in its own git worktree.
+2. An agent finishes by rebasing onto `origin/main`, running `pnpm check` and `/pr-review`, and pushing to `main` as a
+   fast-forward. A rejected push means rebase and check again; never force-push.
+3. Open product questions go back to the lead, who numbers them, adds them to
+   [open-questions.md](../product/open-questions.md) and asks the owner in one batch.
+4. Only the lead edits the shared status files: `open-questions.md`, `roadmap.md`, the status line in `CLAUDE.md` and the
+   ADR index.
+5. Only one agent at a time uses the dev stack (`pnpm stack:up`, `pnpm dev`) and its ports.
+
 ## Definition of Done
 
 - [ ] Acceptance criteria of the feature spec met
