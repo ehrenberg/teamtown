@@ -188,7 +188,7 @@ export function MentionTextarea({
           setQuery(null);
         }}
         onKeyDown={onKeyDown}
-        className="w-full resize-none rounded-md border border-border-subtle bg-surface-sunken px-3 py-2 text-sm placeholder:text-text-secondary"
+        className="w-full resize-none rounded-md border border-border-input bg-surface-sunken px-3 py-2 text-sm placeholder:text-text-secondary"
       />
       <div
         id={listId}

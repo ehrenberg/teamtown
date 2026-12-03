@@ -109,7 +109,7 @@ export function CallSomeoneDialog({
             }}
             aria-label={t('call.search')}
             placeholder={t('call.search')}
-            className="min-h-6 rounded-md border border-border-subtle bg-surface-sunken px-3 py-2 text-sm"
+            className="min-h-6 rounded-md border border-border-input bg-surface-sunken px-3 py-2 text-sm placeholder:text-text-secondary"
           />
           <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
             {people.map((person) => (

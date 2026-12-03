@@ -21,7 +21,7 @@ import { areaOf, permissionLabel, roleLabel, type Area } from './roles.ts';
 import { scopeLabel, scopesFor, type Places } from './scopes.ts';
 
 const INPUT =
-  'rounded-md border border-border-subtle bg-surface-sunken px-2 py-1.5 text-sm placeholder:text-text-secondary';
+  'rounded-md border border-border-input bg-surface-sunken px-2 py-1.5 text-sm placeholder:text-text-secondary';
 
 /** A refusal in plain words (brand guide §6). */
 function errorText(error: unknown, t: TFunction): string {

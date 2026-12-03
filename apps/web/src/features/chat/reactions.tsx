@@ -116,7 +116,7 @@ export function ReactionPicker({ onPick }: { readonly onPick: (emoji: string) =>
             <EmojiPicker.Search
               aria-label={t('chat.searchEmoji')}
               placeholder={t('chat.searchEmoji')}
-              className="m-2 rounded-md border border-border-subtle bg-surface-sunken px-2 py-1 text-sm placeholder:text-text-secondary"
+              className="m-2 rounded-md border border-border-input bg-surface-sunken px-2 py-1 text-sm placeholder:text-text-secondary"
             />
             <EmojiPicker.Viewport className="relative flex-1 outline-hidden">
               <EmojiPicker.Loading className="absolute inset-0 grid place-items-center text-sm text-text-secondary">
